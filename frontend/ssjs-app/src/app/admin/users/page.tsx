@@ -1,11 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Users } from "lucide-react";
+import { UserPlus, Users } from "lucide-react";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import MembersFilters from "@/components/admin/MembersFilters";
 import MembersTable from "@/components/admin/MembersTable";
 import Alert from "@/components/ui/Alert";
+import ButtonLink from "@/components/ui/ButtonLink";
 import EmptyState from "@/components/ui/EmptyState";
 import Pagination from "@/components/ui/Pagination";
 import Spinner from "@/components/ui/Spinner";
@@ -21,6 +22,12 @@ export default function MemberDirectoryPage() {
         title="Member Directory"
         onRefresh={members.refresh}
         refreshing={members.loading}
+        actions={
+          <ButtonLink href="/admin/users/new">
+            <UserPlus size={17} aria-hidden="true" />
+            Add member
+          </ButtonLink>
+        }
       />
 
       <div className="p-5 sm:p-9">

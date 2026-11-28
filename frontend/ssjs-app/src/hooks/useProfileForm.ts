@@ -4,13 +4,23 @@ import { useCallback, useState } from "react";
 import { getErrorMessage } from "@/lib/errors";
 import { normalizeProfile, validateProfileForm } from "@/lib/profile-form";
 import { validateDocuments, validatePhoto } from "@/lib/upload-rules";
-import { userService } from "@/services/user.service";
-import type { ProfilePayload, UserAddress } from "@/types/user";
+import { userService, type UploadResponse } from "@/services/user.service";
+import type { ProfilePayload, UploadType, UserAddress } from "@/types/user";
 
 type TextField = "fullName" | "email" | "dateOfBirth" | "gender";
 
-/** State, uploads and submission for the create/edit profile forms. */
-export function useProfileForm(initialValues: ProfilePayload) {
+/** Uploads one file and resolves with its URL. Differs between member and admin sessions. */
+export type UploadFile = (file: File, type: UploadType) => Promise<UploadResponse>;
+
+/**
+ * State, uploads and submission for the create/edit/add profile forms.
+ * `uploadFile` defaults to the signed-in member's upload endpoint; it must be
+ * a stable reference (module-level function), as it is a hook dependency.
+ */
+export function useProfileForm(
+  initialValues: ProfilePayload,
+  uploadFile: UploadFile = userService.uploadFile,
+) {
   const [form, setForm] = useState(initialValues);
   const [saving, setSaving] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
@@ -35,6 +45,14 @@ export function useProfileForm(initialValues: ProfilePayload) {
     [],
   );
 
+  const resetFields = useCallback(() => {
+    setForm({
+      ...initialValues,
+      address: { ...initialValues.address },
+      documents: [...initialValues.documents],
+    });
+  }, [initialValues]);
+
   const uploadPhoto = useCallback(async (file?: File) => {
     if (!file) return;
 
@@ -44,14 +62,14 @@ export function useProfileForm(initialValues: ProfilePayload) {
 
     setUploadingPhoto(true);
     try {
-      const result = await userService.uploadFile(file, "photo");
+      const result = await uploadFile(file, "photo");
       setForm((current) => ({ ...current, profilePhoto: result.fileUrl }));
     } catch (uploadError) {
       setError(getErrorMessage(uploadError, "Photo upload failed."));
     } finally {
       setUploadingPhoto(false);
     }
-  }, []);
+  }, [uploadFile]);
 
   const removePhoto = useCallback(() => {
     setForm((current) => ({ ...current, profilePhoto: "" }));
@@ -68,7 +86,7 @@ export function useProfileForm(initialValues: ProfilePayload) {
     setUploadingDocuments(true);
     try {
       const results = await Promise.all(
-        files.map((file) => userService.uploadFile(file, "document")),
+        files.map((file) => uploadFile(file, "document")),
       );
       const urls = results.map((result) => result.fileUrl);
       setForm((current) => ({
@@ -80,7 +98,7 @@ export function useProfileForm(initialValues: ProfilePayload) {
     } finally {
       setUploadingDocuments(false);
     }
-  }, []);
+  }, [uploadFile]);
 
   const removeDocument = useCallback((index: number) => {
     setForm((current) => ({
@@ -89,13 +107,19 @@ export function useProfileForm(initialValues: ProfilePayload) {
     }));
   }, []);
 
-  /** Validates, then runs `save`. Resolves true when the save succeeded. */
+  /**
+   * Validates, then runs `save`. Resolves true when the save succeeded.
+   * `validateExtra` checks fields that live outside this form's state.
+   */
   const submit = useCallback(
-    async (save: (payload: ProfilePayload) => Promise<unknown>) => {
+    async (
+      save: (payload: ProfilePayload) => Promise<unknown>,
+      validateExtra?: () => string | null,
+    ) => {
       setError("");
       setSuccess("");
 
-      const problem = validateProfileForm(form);
+      const problem = validateExtra?.() ?? validateProfileForm(form);
       if (problem) {
         setError(problem);
         return false;
@@ -126,6 +150,7 @@ export function useProfileForm(initialValues: ProfilePayload) {
     busy: saving || uploadingPhoto || uploadingDocuments,
     setField,
     setAddressField,
+    resetFields,
     uploadPhoto,
     removePhoto,
     uploadDocuments,

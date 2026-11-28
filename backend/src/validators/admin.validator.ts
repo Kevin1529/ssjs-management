@@ -1,6 +1,30 @@
 import { FIELD_LIMITS, USER_STATUSES } from "../constants/user";
 import type { StatusFilter } from "../types/admin";
 import { AppError } from "../utils/AppError";
+import { isRecord, isValidMobileNumber } from "./common";
+import { parseProfileInput, type ProfileInput } from "./profile.validator";
+
+export interface CreateMemberInput extends ProfileInput {
+  mobileNumber: string;
+}
+
+/**
+ * Validates the body an admin submits to add a member: the same profile
+ * fields a member would submit, plus the mobile number they sign in with.
+ */
+export function parseCreateMemberInput(body: unknown): CreateMemberInput {
+  const data = isRecord(body) ? body : {};
+
+  // Tolerate "+91 98765-43210"; the stored format has no spaces or dashes.
+  const mobileNumber =
+    typeof data.mobileNumber === "string" ? data.mobileNumber.replace(/[\s-]/g, "") : "";
+
+  if (!isValidMobileNumber(mobileNumber)) {
+    throw AppError.badRequest("Enter a valid mobile number with country code");
+  }
+
+  return { ...parseProfileInput(data, "create"), mobileNumber };
+}
 
 export function parseRejectionReason(value: unknown): string {
   const reason = typeof value === "string" ? value.trim() : "";

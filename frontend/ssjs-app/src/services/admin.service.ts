@@ -1,5 +1,8 @@
 import { apiRequest } from "@/lib/api";
+import type { UploadType } from "@/types/user";
+import type { UploadResponse } from "@/services/user.service";
 import type {
+  AddMemberPayload,
   AdminActionResponse,
   AdminDashboardStatsResponse,
   AdminUserDetailsResponse,
@@ -41,6 +44,23 @@ export const adminService = {
     return apiRequest<AdminActionResponse>(`/admin/reject/${userPath(userId)}`, {
       method: "PATCH",
       body: JSON.stringify({ reason }),
+    });
+  },
+
+  createMember(payload: AddMemberPayload) {
+    return apiRequest<AdminActionResponse>("/admin/members", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  uploadFile(file: File, type: UploadType) {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    return apiRequest<UploadResponse>(`/admin/upload?type=${type}`, {
+      method: "POST",
+      body: formData,
     });
   },
 

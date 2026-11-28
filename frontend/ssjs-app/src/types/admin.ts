@@ -1,4 +1,9 @@
-import type { User, UserStatus } from "./user";
+import type { ProfilePayload, User, UserStatus } from "./user";
+
+/** What an admin submits to add a member: the profile plus their sign-in number. */
+export interface AddMemberPayload extends ProfilePayload {
+  mobileNumber: string;
+}
 
 export interface ApiMessage {
   success: boolean;
