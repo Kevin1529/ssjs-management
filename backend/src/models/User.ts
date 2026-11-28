@@ -1,12 +1,12 @@
-
 import mongoose, { Schema, Document } from "mongoose";
+import { GENDERS, USER_STATUSES, type Gender, type UserStatus } from "../constants/user";
 
 export interface IUser extends Document {
   mobileNumber: string;
   email: string;
   fullName: string;
   dateOfBirth?: Date;
-  gender?: string;
+  gender?: Gender;
   address?: {
     addressLine: string;
     city: string;
@@ -16,13 +16,7 @@ export interface IUser extends Document {
   };
   profilePhoto?: string;
   documents?: string[];
-
-  status:
-    | "PROFILE_PENDING"
-    | "PENDING_APPROVAL"
-    | "APPROVED"
-    | "REJECTED";
-
+  status: UserStatus;
   uniqueUserId?: string;
   rejectionReason?: string;
   approvedAt?: Date;
@@ -52,7 +46,7 @@ const UserSchema = new Schema<IUser>(
 
     gender: {
       type: String,
-      enum: ["MALE", "FEMALE", "OTHER"]
+      enum: GENDERS
     },
 
     address: {
@@ -72,12 +66,7 @@ const UserSchema = new Schema<IUser>(
 
     status: {
       type: String,
-      enum: [
-        "PROFILE_PENDING",
-        "PENDING_APPROVAL",
-        "APPROVED",
-        "REJECTED"
-      ],
+      enum: USER_STATUSES,
       default: "PROFILE_PENDING"
     },
 
@@ -95,5 +84,11 @@ const UserSchema = new Schema<IUser>(
     timestamps: true
   }
 );
+
+// Admin lists: filter by status and sort newest first.
+UserSchema.index({ status: 1, createdAt: -1 });
+UserSchema.index({ createdAt: -1 });
+// Used by the "is this email already taken?" check when editing a profile.
+UserSchema.index({ email: 1 }, { sparse: true });
 
 export default mongoose.model<IUser>("User", UserSchema);

@@ -1,18 +1,48 @@
-
-import dotenv from "dotenv";
-dotenv.config();
-
+import type { Server } from "http";
 import app from "./app";
-import connectDB from "./config/db";
+import { connectDB, disconnectDB } from "./config/db";
+import { env } from "./config/env";
 
-const PORT = process.env.PORT || 5000;
+const SHUTDOWN_TIMEOUT_MS = 10_000;
 
-const startServer = async () => {
+let server: Server | undefined;
+
+async function startServer(): Promise<void> {
   await connectDB();
 
-  app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+  server = app.listen(env.port, () => {
+    console.log(`Server running on port ${env.port}`);
   });
-};
+}
 
-startServer();
+/** Stops accepting requests, lets in-flight ones finish, then closes the database. */
+function shutdown(signal: string): void {
+  console.log(`${signal} received. Shutting down...`);
+
+  const forceExit = setTimeout(() => process.exit(1), SHUTDOWN_TIMEOUT_MS);
+  forceExit.unref();
+
+  const closeServer = new Promise<void>((resolve) => {
+    if (server) server.close(() => resolve());
+    else resolve();
+  });
+
+  closeServer
+    .then(disconnectDB)
+    .then(() => process.exit(0))
+    .catch((error) => {
+      console.error("Error during shutdown:", error);
+      process.exit(1);
+    });
+}
+
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));
+process.on("unhandledRejection", (reason) => {
+  console.error("Unhandled promise rejection:", reason);
+});
+
+startServer().catch((error) => {
+  console.error("Failed to start server:", error);
+  process.exit(1);
+});

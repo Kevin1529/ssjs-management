@@ -1,10 +1,7 @@
+import { env } from "../config/env";
 
-const sendSMS = async (
-  mobileNumber: string,
-  otp: string
-): Promise<void> => {
-
-  if (process.env.NODE_ENV === "development") {
+const sendSMS = async (mobileNumber: string, otp: string): Promise<void> => {
+  if (env.isDevelopment) {
     console.log("--------------------------------");
     console.log("Development SMS");
     console.log("Mobile:", mobileNumber);

@@ -1,53 +1,30 @@
-import { Request, Response, NextFunction } from "express";
-import jwt from "jsonwebtoken";
+import type { NextFunction, Request, Response } from "express";
+import { COOKIE_NAMES } from "../constants/auth";
+import type { AuthRequest } from "../types/requests";
+import { AppError } from "../utils/AppError";
+import { verifyToken } from "../utils/jwt";
 
-export interface AuthRequest extends Request {
-  userId?: string;
-  file?: Express.Multer.File;
-}
+/** Requires a valid user session cookie and sets `req.userId`. */
+const authMiddleware = (req: Request, _res: Response, next: NextFunction) => {
+  const token: unknown = req.cookies?.[COOKIE_NAMES.user];
 
-interface UserJwtPayload extends jwt.JwtPayload {
-  userId: string;
-}
-
-const authMiddleware = (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
-    const authReq = req as AuthRequest;
-    const token = req.cookies?.userToken;
-
-    if (!token) {
-      return res.status(401).json({
-        success: false,
-        message: "Authentication token is required",
-      });
-    }
-
-    const secret = process.env.JWT_SECRET;
-    if (!secret) {
-      throw new Error("JWT_SECRET is not configured");
-    }
-
-    const decoded = jwt.verify(token, secret);
-
-    if (typeof decoded === "string" || typeof decoded.userId !== "string") {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid authentication token",
-      });
-    }
-
-    authReq.userId = (decoded as UserJwtPayload).userId;
-    next();
-  } catch (_error) {
-    return res.status(401).json({
-      success: false,
-      message: "Invalid or expired session. Please login again.",
-    });
+  if (typeof token !== "string" || !token) {
+    return next(AppError.unauthorized("Authentication token is required"));
   }
+
+  let userId: unknown;
+  try {
+    userId = verifyToken(token).userId;
+  } catch {
+    return next(AppError.unauthorized("Invalid or expired session. Please login again."));
+  }
+
+  if (typeof userId !== "string") {
+    return next(AppError.unauthorized("Invalid authentication token"));
+  }
+
+  (req as AuthRequest).userId = userId;
+  next();
 };
 
 export default authMiddleware;

@@ -1,11 +1,5 @@
-
 import { Router } from "express";
-
-import {
-  sendOTP,
-  verifyOTP,
-  userLogout
-} from "../controllers/auth.controller";
+import { sendOTP, userLogout, verifyOTP } from "../controllers/auth.controller";
 import { getCsrfToken } from "../controllers/csrf.controller";
 import {
   otpIpRateLimit,
@@ -22,4 +16,3 @@ router.post("/verify-otp", otpVerifyIpRateLimit, otpVerifyMobileRateLimit, verif
 router.post("/logout", userLogout);
 
 export default router;
-

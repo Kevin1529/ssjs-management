@@ -1,71 +1,62 @@
-import multer from "multer";
-import fs from "fs";
-import path from "path";
 import { randomUUID } from "crypto";
-import type { Request } from "express";
+import type { NextFunction, Request, RequestHandler, Response } from "express";
+import multer from "multer";
+import { ensureUploadDir, UPLOAD_DIR } from "../config/paths";
+import {
+  EXTENSION_BY_MIME_TYPE,
+  isUploadType,
+  UPLOAD_RULES,
+  UPLOAD_TYPES,
+  type UploadType,
+} from "../constants/upload";
+import { AppError } from "../utils/AppError";
 
-const uploadDirectory = path.resolve(process.cwd(), "uploads");
-
-if (!fs.existsSync(uploadDirectory)) {
-  fs.mkdirSync(uploadDirectory, { recursive: true });
-}
+ensureUploadDir();
 
 const storage = multer.diskStorage({
-  destination: (_req, _file, callback) => {
-    callback(null, uploadDirectory);
-  },
-  filename: (_req, file, callback) => {
-    const extensionByMimeType: Record<string, string> = {
-      "image/jpeg": ".jpg",
-      "image/png": ".png",
-      "image/webp": ".webp",
-      "application/pdf": ".pdf",
-    };
-
-    callback(
-      null,
-      `${randomUUID()}${extensionByMimeType[file.mimetype] || ""}`,
-    );
-  },
+  destination: (_req, _file, callback) => callback(null, UPLOAD_DIR),
+  filename: (_req, file, callback) =>
+    callback(null, `${randomUUID()}${EXTENSION_BY_MIME_TYPE[file.mimetype] || ""}`),
 });
 
-const fileFilter = (
-  req: Request,
-  file: Express.Multer.File,
-  callback: multer.FileFilterCallback,
-) => {
-  const uploadType = req.query.type;
+/** One uploader per type so each enforces its own size limit before writing to disk. */
+const createUploader = (type: UploadType) =>
+  multer({
+    storage,
+    fileFilter: (_req, file, callback) => {
+      if (UPLOAD_RULES[type].mimeTypes.includes(file.mimetype)) {
+        return callback(null, true);
+      }
+      callback(AppError.badRequest(UPLOAD_RULES[type].typeError));
+    },
+    limits: { fileSize: UPLOAD_RULES[type].maxBytes, files: 1 },
+  }).single("file");
 
-  const photoTypes = ["image/jpeg", "image/png", "image/webp"];
-  const documentTypes = [
-    "application/pdf",
-    "image/jpeg",
-    "image/png",
-    "image/webp",
-  ];
+const uploaders = Object.fromEntries(
+  UPLOAD_TYPES.map((type) => [type, createUploader(type)]),
+) as Record<UploadType, RequestHandler>;
 
-  if (uploadType === "photo" && !photoTypes.includes(file.mimetype)) {
-    return callback(new Error("Profile photo must be JPG, PNG or WEBP."));
+/**
+ * Accepts one file in the `file` field. Requires `?type=photo|document`
+ * and rejects an invalid type before reading the upload body.
+ */
+export const uploadSingleFile: RequestHandler = (req: Request, res: Response, next: NextFunction) => {
+  const type = req.query.type;
+
+  if (!isUploadType(type)) {
+    return next(AppError.badRequest("Upload type must be photo or document."));
   }
 
-  if (uploadType === "document" && !documentTypes.includes(file.mimetype)) {
-    return callback(new Error("Documents must be PDF, JPG, PNG or WEBP."));
-  }
+  uploaders[type](req, res, (error?: unknown) => {
+    if (!error) return next();
 
-  if (uploadType !== "photo" && uploadType !== "document") {
-    return callback(new Error("Upload type must be photo or document."));
-  }
-
-  callback(null, true);
+    if (error instanceof multer.MulterError) {
+      return next(
+        AppError.badRequest(
+          error.code === "LIMIT_FILE_SIZE" ? UPLOAD_RULES[type].sizeError : error.message,
+        ),
+      );
+    }
+    next(error);
+  });
 };
-
-const upload = multer({
-  storage,
-  fileFilter,
-  limits: {
-    fileSize: 10 * 1024 * 1024, // 10 MB maximum
-    files: 1,
-  },
-});
-
-export default upload;

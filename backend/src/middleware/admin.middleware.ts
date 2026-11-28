@@ -1,54 +1,30 @@
-import { Request, Response, NextFunction } from "express";
-import jwt from "jsonwebtoken";
+import type { NextFunction, Request, Response } from "express";
+import { ADMIN_ROLE, COOKIE_NAMES } from "../constants/auth";
+import type { AdminRequest } from "../types/requests";
+import { AppError } from "../utils/AppError";
+import { verifyToken } from "../utils/jwt";
 
-export interface AdminRequest extends Request {
-  adminId?: string;
-}
+export type { AdminRequest };
 
-interface AdminJwtPayload extends jwt.JwtPayload {
-  adminId: string;
-  role: string;
-}
+/** Requires a valid admin session cookie and sets `req.adminId`. */
+export const adminAuth = (req: Request, _res: Response, next: NextFunction) => {
+  const token: unknown = req.cookies?.[COOKIE_NAMES.admin];
 
-export const adminAuth = (
-  req: AdminRequest,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
-    const token = req.cookies?.adminToken;
-
-    if (!token) {
-      return res.status(401).json({
-        success: false,
-        message: "Admin token required",
-      });
-    }
-
-    const secret = process.env.JWT_SECRET;
-    if (!secret) {
-      throw new Error("JWT_SECRET is not configured");
-    }
-
-    const decoded = jwt.verify(token, secret);
-
-    if (
-      typeof decoded === "string" ||
-      decoded.role !== "ADMIN" ||
-      typeof decoded.adminId !== "string"
-    ) {
-      return res.status(403).json({
-        success: false,
-        message: "Admin access denied",
-      });
-    }
-
-    req.adminId = (decoded as AdminJwtPayload).adminId;
-    next();
-  } catch (_error) {
-    return res.status(401).json({
-      success: false,
-      message: "Invalid or expired admin session",
-    });
+  if (typeof token !== "string" || !token) {
+    return next(AppError.unauthorized("Admin token required"));
   }
+
+  let payload;
+  try {
+    payload = verifyToken(token);
+  } catch {
+    return next(AppError.unauthorized("Invalid or expired admin session"));
+  }
+
+  if (payload.role !== ADMIN_ROLE || typeof payload.adminId !== "string") {
+    return next(AppError.forbidden("Admin access denied"));
+  }
+
+  (req as AdminRequest).adminId = payload.adminId;
+  next();
 };

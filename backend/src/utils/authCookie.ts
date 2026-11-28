@@ -1,31 +1,11 @@
-import type { CookieOptions, Response } from "express";
+import type { Response } from "express";
+import type { AuthCookieName } from "../constants/auth";
+import { authClearCookieOptions, authCookieOptions } from "./cookies";
 
-const isProduction = process.env.NODE_ENV === "production";
-
-const authCookieOptions: CookieOptions = {
-  httpOnly: true,
-  secure: isProduction,
-  sameSite: "lax",
-  path: "/",
-  maxAge: 24 * 60 * 60 * 1000,
-};
-
-export const setAuthCookie = (
-  res: Response,
-  cookieName: "userToken" | "adminToken",
-  token: string,
-) => {
+export const setAuthCookie = (res: Response, cookieName: AuthCookieName, token: string) => {
   res.cookie(cookieName, token, authCookieOptions);
 };
 
-export const clearAuthCookie = (
-  res: Response,
-  cookieName: "userToken" | "adminToken",
-) => {
-  res.clearCookie(cookieName, {
-    httpOnly: authCookieOptions.httpOnly,
-    secure: authCookieOptions.secure,
-    sameSite: authCookieOptions.sameSite,
-    path: authCookieOptions.path,
-  });
+export const clearAuthCookie = (res: Response, cookieName: AuthCookieName) => {
+  res.clearCookie(cookieName, authClearCookieOptions);
 };
