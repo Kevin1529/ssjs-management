@@ -1,4 +1,6 @@
-import type { Request, Response, NextFunction, RequestHandler } from "express";
+import type { NextFunction, Request, RequestHandler, Response } from "express";
+import { FIFTEEN_MINUTES_MS, ONE_HOUR_MS } from "../constants/auth";
+import { AppError } from "../utils/AppError";
 
 interface RateLimitOptions {
   windowMs: number;
@@ -11,6 +13,8 @@ interface RateLimitEntry {
   count: number;
   resetAt: number;
 }
+
+const CLEANUP_THRESHOLD = 5000;
 
 // In-memory limiter. For multiple production instances, use a shared store such as Redis.
 export function createRateLimiter(options: RateLimitOptions): RequestHandler {
@@ -29,7 +33,7 @@ export function createRateLimiter(options: RateLimitOptions): RequestHandler {
     entry.count += 1;
 
     // Opportunistic cleanup avoids a background timer.
-    if (entries.size > 5000) {
+    if (entries.size > CLEANUP_THRESHOLD) {
       for (const [entryKey, value] of entries) {
         if (value.resetAt <= now) entries.delete(entryKey);
       }
@@ -41,55 +45,51 @@ export function createRateLimiter(options: RateLimitOptions): RequestHandler {
 
     if (entry.count > options.max) {
       res.setHeader("Retry-After", Math.max(1, Math.ceil((entry.resetAt - now) / 1000)));
-      res.status(429).json({
-        success: false,
-        message: options.message,
-      });
-      return;
+      return next(AppError.tooManyRequests(options.message));
     }
 
     next();
   };
 }
 
+/** Rate-limit key for per-phone-number limiters; bad input shares one bucket. */
+const mobileNumberKey = (req: Request): string =>
+  typeof req.body?.mobileNumber === "string" ? req.body.mobileNumber : "invalid";
+
 export const otpIpRateLimit = createRateLimiter({
-  windowMs: 15 * 60 * 1000,
+  windowMs: FIFTEEN_MINUTES_MS,
   max: 10,
   message: "Too many OTP requests from this network. Please try again later.",
 });
 
 export const otpMobileRateLimit = createRateLimiter({
-  windowMs: 15 * 60 * 1000,
+  windowMs: FIFTEEN_MINUTES_MS,
   max: 3,
   message: "Too many OTP requests for this mobile number. Please try again later.",
-  keyGenerator: (req) => {
-    const mobile = typeof req.body?.mobileNumber === "string"
-      ? req.body.mobileNumber
-      : "invalid";
-    return mobile;
-  },
-});
-
-export const adminLoginRateLimit = createRateLimiter({
-  windowMs: 15 * 60 * 1000,
-  max: 5,
-  message: "Too many admin login attempts. Please try again later.",
+  keyGenerator: mobileNumberKey,
 });
 
 export const otpVerifyIpRateLimit = createRateLimiter({
-  windowMs: 15 * 60 * 1000,
+  windowMs: FIFTEEN_MINUTES_MS,
   max: 20,
   message: "Too many verification attempts from this network. Please try again later.",
 });
 
 export const otpVerifyMobileRateLimit = createRateLimiter({
-  windowMs: 15 * 60 * 1000,
+  windowMs: FIFTEEN_MINUTES_MS,
   max: 5,
   message: "Too many verification attempts for this mobile number. Request a new OTP later.",
-  keyGenerator: (req) => {
-    const mobile = typeof req.body?.mobileNumber === "string"
-      ? req.body.mobileNumber
-      : "invalid";
-    return mobile;
-  },
+  keyGenerator: mobileNumberKey,
+});
+
+export const adminLoginRateLimit = createRateLimiter({
+  windowMs: FIFTEEN_MINUTES_MS,
+  max: 5,
+  message: "Too many admin login attempts. Please try again later.",
+});
+
+export const uploadRateLimit = createRateLimiter({
+  windowMs: ONE_HOUR_MS,
+  max: 30,
+  message: "Too many uploads. Please try again later.",
 });

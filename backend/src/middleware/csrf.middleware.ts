@@ -1,18 +1,15 @@
-import type { Request, Response, NextFunction } from "express";
+import type { NextFunction, Request, Response } from "express";
+import { COOKIE_NAMES } from "../constants/auth";
+import { AppError } from "../utils/AppError";
 import { verifyCsrfToken } from "../utils/csrf";
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
-const csrfMiddleware = (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  if (SAFE_METHODS.has(req.method.toUpperCase())) {
-    return next();
-  }
+/** Double-submit CSRF check for every state-changing request. */
+const csrfMiddleware = (req: Request, _res: Response, next: NextFunction) => {
+  if (SAFE_METHODS.has(req.method.toUpperCase())) return next();
 
-  const cookieToken = req.cookies?.csrfToken;
+  const cookieToken: unknown = req.cookies?.[COOKIE_NAMES.csrf];
   const headerToken = req.get("x-csrf-token");
 
   if (
@@ -21,14 +18,14 @@ const csrfMiddleware = (
     cookieToken !== headerToken ||
     !verifyCsrfToken(cookieToken)
   ) {
-    return res.status(403).json({
-      success: false,
-      code: "CSRF_VALIDATION_FAILED",
-      message: "CSRF validation failed. Refresh the page and try again.",
-    });
+    return next(
+      AppError.forbidden("CSRF validation failed. Refresh the page and try again.", {
+        code: "CSRF_VALIDATION_FAILED",
+      }),
+    );
   }
 
-  return next();
+  next();
 };
 
 export default csrfMiddleware;

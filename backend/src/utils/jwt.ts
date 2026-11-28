@@ -1,18 +1,19 @@
-
 import jwt from "jsonwebtoken";
+import { ADMIN_ROLE, TOKEN_EXPIRY } from "../constants/auth";
+import { env } from "../config/env";
 
-const generateToken = (userId: string) => {
-  const secret = process.env.JWT_SECRET;
+export const signUserToken = (userId: string): string =>
+  jwt.sign({ userId }, env.jwtSecret, { expiresIn: TOKEN_EXPIRY });
 
-  if (!secret) {
-    throw new Error("JWT_SECRET is not configured");
-  }
+export const signAdminToken = (adminId: string): string =>
+  jwt.sign({ adminId, role: ADMIN_ROLE }, env.jwtSecret, {
+    expiresIn: TOKEN_EXPIRY,
+  });
 
-  return jwt.sign(
-    { userId },
-    secret,
-    { expiresIn: "1d" }
-  );
-};
+/** Verifies signature and expiry; throws on any failure. */
+export function verifyToken(token: string): jwt.JwtPayload {
+  const decoded = jwt.verify(token, env.jwtSecret, { algorithms: ["HS256"] });
 
-export default generateToken;
+  if (typeof decoded === "string") throw new Error("Invalid token payload");
+  return decoded;
+}

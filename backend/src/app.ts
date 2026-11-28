@@ -1,44 +1,23 @@
-
-import express from "express";
-import cors from "cors";
 import cookieParser from "cookie-parser";
+import cors from "cors";
+import express from "express";
 import helmet from "helmet";
-import path from "path";
-import type { ErrorRequestHandler } from "express";
-import authRoutes from "./routes/auth.routes";
-import userRoutes from "./routes/user.routes";
-import adminRoutes from "./routes/admin.routes";
+import { corsOptions } from "./config/cors";
+import { env } from "./config/env";
+import { UPLOAD_DIR } from "./config/paths";
 import csrfMiddleware from "./middleware/csrf.middleware";
+import { errorHandler, notFoundHandler } from "./middleware/error.middleware";
+import apiRoutes from "./routes";
 
 const app = express();
 
-if (process.env.NODE_ENV === "production") {
+if (env.isProduction) {
   app.set("trust proxy", 1);
 }
 
-const allowedOrigins = (
-  process.env.FRONTEND_ORIGINS ||
-  process.env.FRONTEND_ORIGIN ||
-  "http://localhost:3000"
-)
-  .split(",")
-  .map((origin) => origin.trim())
-  .filter(Boolean);
-
 // Middleware MUST come before routes
 app.use(helmet());
-
-app.use(cors({
-  origin: (origin, callback) => {
-    // Requests without Origin (e.g. server-to-server health checks) are allowed.
-    if (!origin || allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
-    return callback(new Error("Origin is not allowed by CORS"));
-  },
-  credentials: true,
-}));
-
+app.use(cors(corsOptions));
 app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -53,41 +32,13 @@ app.use(
     res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
     next();
   },
-  express.static(path.resolve(process.cwd(), "uploads")),
+  express.static(UPLOAD_DIR),
 );
 
-// Routes
-app.use("/api/auth", authRoutes);
-app.use("/api/users", userRoutes);
-app.use("/api/admin", adminRoutes);
+app.use("/api", apiRoutes);
 
-// Health check
-app.get("/api/health", (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "Backend is running"
-  });
-});
-
-// Return upload validation errors as JSON instead of Express HTML errors.
-const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
-  const message =
-    error instanceof Error ? error.message : "Unexpected server error";
-
-  const statusCode =
-    message.includes("File too large") ||
-    message.includes("must be") ||
-    message.includes("Upload type") ||
-    message.includes("file content does not match")
-      ? 400
-      : 500;
-
-  res.status(statusCode).json({
-    success: false,
-    message
-  });
-};
-
+// Must be last: unknown routes, then all errors, as JSON.
+app.use(notFoundHandler);
 app.use(errorHandler);
 
 export default app;

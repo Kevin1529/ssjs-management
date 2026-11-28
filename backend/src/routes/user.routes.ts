@@ -1,37 +1,24 @@
 import { Router } from "express";
-
 import {
   createProfile,
   getMyProfile,
   updateApprovedProfile,
-  uploadProfileFile
+  uploadProfileFile,
 } from "../controllers/user.controller";
-
 import authMiddleware from "../middleware/auth.middleware";
-import upload from "../middleware/upload.middleware";
-import { createRateLimiter } from "../middleware/rateLimit.middleware";
-
-const uploadRateLimit = createRateLimiter({
-  windowMs: 60 * 60 * 1000,
-  max: 30,
-  message: "Too many uploads. Please try again later.",
-});
+import { uploadRateLimit } from "../middleware/rateLimit.middleware";
+import { uploadSingleFile } from "../middleware/upload.middleware";
 
 const router = Router();
 
-router.post("/create-profile", authMiddleware, createProfile);
-router.get("/my-profile", authMiddleware, getMyProfile);
-router.patch("/update-profile", authMiddleware, updateApprovedProfile);
+router.use(authMiddleware);
+
+router.post("/create-profile", createProfile);
+router.get("/my-profile", getMyProfile);
+router.patch("/update-profile", updateApprovedProfile);
 
 // Upload one profile photo or document.
-// Example: POST /api/users/upload?type=photo
-// Example: POST /api/users/upload?type=document
-router.post(
-  "/upload",
-  authMiddleware,
-  uploadRateLimit,
-  upload.single("file"),
-  uploadProfileFile
-);
+// POST /api/users/upload?type=photo  |  POST /api/users/upload?type=document
+router.post("/upload", uploadRateLimit, uploadSingleFile, uploadProfileFile);
 
 export default router;

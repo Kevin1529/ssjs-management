@@ -1,44 +1,32 @@
 import { createHmac, randomBytes, timingSafeEqual } from "crypto";
-import type { CookieOptions, Response } from "express";
+import type { Response } from "express";
+import { env } from "../config/env";
+import { COOKIE_NAMES } from "../constants/auth";
+import { csrfCookieOptions } from "./cookies";
 
-const COOKIE_NAME = "csrfToken";
-const isProduction = process.env.NODE_ENV === "production";
-const csrfCookieOptions: CookieOptions = {
-  httpOnly: false,
-  secure: isProduction,
-  sameSite: "lax",
-  path: "/",
-  maxAge: 24 * 60 * 60 * 1000,
-};
+const HEX_64 = /^[a-f0-9]{64}$/i;
 
-function getSecret(): string {
-  const secret = process.env.JWT_SECRET;
-  if (!secret) throw new Error("JWT_SECRET is not configured");
-  return secret;
-}
+const sign = (nonce: string) =>
+  createHmac("sha256", env.csrfSecret).update(nonce);
 
 export function createCsrfToken(): string {
   const nonce = randomBytes(32).toString("hex");
-  const signature = createHmac("sha256", getSecret())
-    .update(nonce)
-    .digest("hex");
-  return `${nonce}.${signature}`;
+  return `${nonce}.${sign(nonce).digest("hex")}`;
 }
 
 export function verifyCsrfToken(token: string): boolean {
   const [nonce, signature, extra] = token.split(".");
-  if (!nonce || !signature || extra || !/^[a-f0-9]{64}$/i.test(nonce) || !/^[a-f0-9]{64}$/i.test(signature)) {
+
+  if (!nonce || !signature || extra || !HEX_64.test(nonce) || !HEX_64.test(signature)) {
     return false;
   }
 
-  const expected = createHmac("sha256", getSecret())
-    .update(nonce)
-    .digest();
+  const expected = sign(nonce).digest();
   const supplied = Buffer.from(signature, "hex");
 
   return supplied.length === expected.length && timingSafeEqual(supplied, expected);
 }
 
 export function setCsrfCookie(res: Response, token: string): void {
-  res.cookie(COOKIE_NAME, token, csrfCookieOptions);
+  res.cookie(COOKIE_NAMES.csrf, token, csrfCookieOptions);
 }
