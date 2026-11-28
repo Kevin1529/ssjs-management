@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ArrowRight, Save } from "lucide-react";
+import { ArrowRight, Save, UserPlus } from "lucide-react";
 import AddressFields from "@/components/form/AddressFields";
 import DocumentsUploadField from "@/components/form/DocumentsUploadField";
 import FormSection from "@/components/form/FormSection";
@@ -10,20 +10,35 @@ import PhotoUploadField from "@/components/form/PhotoUploadField";
 import Alert from "@/components/ui/Alert";
 import Button from "@/components/ui/Button";
 import ButtonLink from "@/components/ui/ButtonLink";
-import { useProfileForm } from "@/hooks/useProfileForm";
+import { useProfileForm, type UploadFile } from "@/hooks/useProfileForm";
 import type { ProfilePayload } from "@/types/user";
 
 interface ProfileFormProps {
   initialValues: ProfilePayload;
-  /** "create" submits for approval; "edit" updates an approved profile. */
-  variant: "create" | "edit";
+  /**
+   * "create" submits for approval; "edit" updates an approved profile;
+   * "add" is an admin adding an already-approved member.
+   */
+  variant: "create" | "edit" | "add";
   onSubmit: (payload: ProfilePayload) => Promise<unknown>;
   successMessage?: string;
   /** Runs after a successful save, once `successDelayMs` has passed. */
   onSuccess?: () => void;
   successDelayMs?: number;
   cancelHref?: string;
+  /** Replaces the member upload endpoint (the admin form uploads as the admin). */
+  uploadFile?: UploadFile;
+  /** Section shown above the personal information, for fields this form does not own. */
+  leadingSection?: React.ReactNode;
+  /** Checks `leadingSection` fields before the profile fields; return a message to block saving. */
+  validateExtra?: () => string | null;
 }
+
+/** Labels for the variants that render a Cancel + Save row. */
+const ACTION_COPY = {
+  edit: { label: "Save changes", loading: "Saving changes...", icon: <Save size={17} /> },
+  add: { label: "Add member", loading: "Adding member...", icon: <UserPlus size={17} /> },
+} as const;
 
 const Divider = () => <hr className="border-line-soft" />;
 
@@ -35,28 +50,42 @@ export default function ProfileForm({
   onSuccess,
   successDelayMs = 0,
   cancelHref,
+  uploadFile,
+  leadingSection,
+  validateExtra,
 }: ProfileFormProps) {
-  const profile = useProfileForm(initialValues);
+  const profile = useProfileForm(initialValues, uploadFile);
   const { form } = profile;
   const redirectTimer = useRef<number | undefined>(undefined);
-  const isCreate = variant === "create";
+  const action = variant === "create" ? null : ACTION_COPY[variant];
 
   useEffect(() => () => window.clearTimeout(redirectTimer.current), []);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const saved = await profile.submit(onSubmit);
+    const saved = await profile.submit(onSubmit, validateExtra);
     if (!saved) return;
 
+    if (variant === "add") profile.resetFields();
     if (successMessage) profile.setSuccess(successMessage);
     if (onSuccess) {
-      redirectTimer.current = window.setTimeout(onSuccess, successDelayMs);
+      redirectTimer.current = window.setTimeout(() => {
+        if (variant === "add") profile.setSuccess("");
+        onSuccess();
+      }, successDelayMs);
     }
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8 p-6 sm:p-10">
+      {leadingSection && (
+        <>
+          {leadingSection}
+          <Divider />
+        </>
+      )}
+
       <FormSection title="Personal information">
         <PersonalInfoFields
           values={form}
@@ -95,7 +124,7 @@ export default function ProfileForm({
       {profile.error && <Alert>{profile.error}</Alert>}
       {profile.success && <Alert tone="success">{profile.success}</Alert>}
 
-      {isCreate ? (
+      {!action ? (
         <>
           <Button
             type="submit"
@@ -103,7 +132,7 @@ export default function ProfileForm({
             fullWidth
             loading={profile.saving}
             loadingText="Submitting profile..."
-            disabled={profile.busy}
+            disabled={profile.busy || Boolean(profile.success)}
             iconAfter={<ArrowRight size={18} />}
           >
             Submit for approval
@@ -122,12 +151,12 @@ export default function ProfileForm({
           <Button
             type="submit"
             loading={profile.saving}
-            loadingText="Saving changes..."
-            disabled={profile.busy}
-            icon={<Save size={17} />}
+            loadingText={action.loading}
+            disabled={profile.busy || Boolean(profile.success)}
+            icon={action.icon}
             className="px-6 font-semibold"
           >
-            Save changes
+            {action.label}
           </Button>
         </div>
       )}

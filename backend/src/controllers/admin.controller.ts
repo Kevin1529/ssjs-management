@@ -4,6 +4,7 @@ import { COOKIE_NAMES } from "../constants/auth";
 import Admin from "../models/Admin";
 import User from "../models/User";
 import { generateMembershipId } from "../services/membership.service";
+import { createApprovedMember } from "../services/user.service";
 import { AppError } from "../utils/AppError";
 import { asyncHandler } from "../utils/asyncHandler";
 import { clearAuthCookie, setAuthCookie } from "../utils/authCookie";
@@ -11,7 +12,12 @@ import { signAdminToken } from "../utils/jwt";
 import { parsePagination } from "../utils/pagination";
 import { escapeRegex } from "../utils/string";
 import { parseAdminLoginBody } from "../validators/auth.validator";
-import { parseRejectionReason, parseSearchTerm, parseStatusFilter } from "../validators/admin.validator";
+import {
+  parseCreateMemberInput,
+  parseRejectionReason,
+  parseSearchTerm,
+  parseStatusFilter,
+} from "../validators/admin.validator";
 import { requireObjectId } from "../validators/common";
 import type { UserStatus } from "../constants/user";
 
@@ -110,6 +116,18 @@ export const rejectUser = asyncHandler(async (req: Request, res: Response) => {
     user,
   });
 }, "Failed to reject user");
+
+export const createMember = asyncHandler(async (req: Request, res: Response) => {
+  const input = parseCreateMemberInput(req.body);
+  const member = await createApprovedMember(input);
+
+  res.status(201).json({
+    success: true,
+    message: "Member added successfully",
+    uniqueUserId: member.uniqueUserId,
+    user: member,
+  });
+}, "Failed to add member");
 
 export const getAllUsers = asyncHandler(async (req: Request, res: Response) => {
   const { page, limit, skip } = parsePagination(req.query);
