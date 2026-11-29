@@ -29,7 +29,7 @@ router.get("/users/:id", getUserDetails);
 router.patch("/approve/:id", approveUser);
 router.patch("/reject/:id", rejectUser);
 router.get("/all-users", getAllUsers);
-router.post("/members", createMember);
+router.post("/add-members", createMember);
 
 // Same upload handling as members get, so an admin can attach a photo or
 // documents while adding a member. POST /api/admin/upload?type=photo|document

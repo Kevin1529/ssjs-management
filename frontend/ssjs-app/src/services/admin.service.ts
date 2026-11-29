@@ -48,7 +48,7 @@ export const adminService = {
   },
 
   createMember(payload: AddMemberPayload) {
-    return apiRequest<AdminActionResponse>("/admin/members", {
+    return apiRequest<AdminActionResponse>("/admin/add-members", {
       method: "POST",
       body: JSON.stringify(payload),
     });
