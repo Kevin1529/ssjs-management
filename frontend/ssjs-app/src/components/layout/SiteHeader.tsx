@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { Suspense, useCallback, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutGrid, X } from "lucide-react";
@@ -13,8 +13,17 @@ import AccountMenu from "./AccountMenu";
 import AdminHeader from "./AdminHeader";
 import LogoutButton from "./LogoutButton";
 import MobileMenu from "./MobileMenu";
+import LoadingScreen from "../ui/LoadingScreen";
 
 export default function SiteHeader() {
+  return (
+    <Suspense fallback={<LoadingScreen />}>
+      <SiteHeaderContent />
+    </Suspense>
+  );
+}
+
+function SiteHeaderContent() {
   const pathname = usePathname();
   const authRole = useAuthRole();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -37,7 +46,11 @@ export default function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-canvas/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4 sm:px-10 lg:px-12">
-        <Link href="/" onClick={closeMenu} aria-label="Mosaic home">
+        <Link
+          href="/"
+          onClick={closeMenu}
+          aria-label="Mosaic home"
+        >
           <BrandLogo />
         </Link>
 
@@ -46,15 +59,26 @@ export default function SiteHeader() {
           className="hidden items-center gap-6 text-sm font-medium text-gray-600 md:flex"
         >
           {MAIN_NAV.map((item) => (
-            <Link key={item.href} href={item.href} className="transition hover:text-brand">
+            <Link
+              key={item.href}
+              href={item.href}
+              className="transition hover:text-brand"
+            >
               {item.label}
             </Link>
           ))}
 
           {authRole === "user" ? (
-            <AccountMenu onLogout={logout} loggingOut={loggingOut} />
+            <AccountMenu
+              onLogout={logout}
+              loggingOut={loggingOut}
+            />
           ) : authRole ? (
-            <LogoutButton variant="solid" onLogout={logout} loggingOut={loggingOut} />
+            <LogoutButton
+              variant="solid"
+              onLogout={logout}
+              loggingOut={loggingOut}
+            />
           ) : (
             <Link
               href="/login"
@@ -86,7 +110,10 @@ export default function SiteHeader() {
       />
 
       {logoutError && (
-        <p role="alert" className="bg-red-50 px-6 py-2 text-right text-sm text-red-700">
+        <p
+          role="alert"
+          className="bg-red-50 px-6 py-2 text-right text-sm text-red-700"
+        >
           {logoutError}
         </p>
       )}

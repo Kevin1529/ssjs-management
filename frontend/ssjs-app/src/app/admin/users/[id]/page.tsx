@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, RefreshCw, ShieldAlert } from "lucide-react";
 import RejectionNotice from "@/components/admin/RejectionNotice";
@@ -16,6 +17,14 @@ import { useApplicantDetails } from "@/hooks/useApplicantDetails";
 import { useReviewActions } from "@/hooks/useReviewActions";
 
 export default function AdminUserDetailsPage() {
+  return (
+    <Suspense fallback={<LoadingScreen />}>
+      <AdminUserDetailsContent />
+    </Suspense>
+  );
+}
+
+function AdminUserDetailsContent() {
   const router = useRouter();
   const { id: userId } = useParams<{ id: string }>();
   const { user, loading, error, setError, reload, retry } = useApplicantDetails(userId);
