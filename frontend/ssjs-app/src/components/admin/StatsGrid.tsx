@@ -69,7 +69,6 @@ export default function StatsGrid({ stats }: { stats: AdminDashboardStats }) {
       iconClass: "text-red-600",
     },
   ];
-  console.log("stats", stats);
   return (
     <>
       <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
