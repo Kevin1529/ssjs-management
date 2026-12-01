@@ -101,6 +101,7 @@ export default function AdminHeader({
           {logoutError}
         </p>
       )}
+      <div className="rainbow-divider" aria-hidden="true" />
     </header>
   );
 }

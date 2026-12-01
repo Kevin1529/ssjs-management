@@ -54,7 +54,7 @@ export default function AddMemberPage() {
               <UserPlus size={21} aria-hidden="true" />
             </span>
             <div>
-              <p className="text-xs tracking-[0.2em] text-brand-light">MOSAIC ADMINISTRATION</p>
+              <p className="text-xs tracking-[0.2em] text-brand-light">SSJMM ADMINISTRATION</p>
               <h1 className="mt-1 text-2xl font-semibold sm:text-3xl">Add a member</h1>
             </div>
           </div>

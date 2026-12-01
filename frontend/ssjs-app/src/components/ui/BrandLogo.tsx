@@ -1,40 +1,44 @@
-import { Sparkles, type LucideIcon } from "lucide-react";
+import Image from "next/image";
+import logo from "@/assets/ssjmm-logo.png";
 import { SITE } from "@/constants/site";
 import { cn } from "@/lib/cn";
 
 interface BrandLogoProps {
-  /** "onLight" for light backgrounds, "onDark" for the green panels. */
   tone?: "onLight" | "onDark";
   size?: "sm" | "md";
-  icon?: LucideIcon;
   subtitle?: string;
 }
 
 export default function BrandLogo({
   tone = "onLight",
   size = "sm",
-  icon: Icon = Sparkles,
   subtitle = SITE.tagline,
 }: BrandLogoProps) {
   const dark = tone === "onDark";
   const large = size === "md";
 
   return (
-    <span className="flex items-center gap-3">
+    <span className="flex min-w-0 items-center gap-3">
       <span
         className={cn(
-          "flex items-center justify-center",
-          large ? "h-11 w-11 rounded-2xl" : "h-10 w-10 rounded-xl",
-          dark ? "bg-brand-light text-brand" : "bg-brand text-brand-light",
+          "relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#FFFAE8] ring-2 ring-[#E5B72D]/80",
+          large ? "h-14 w-14" : "h-11 w-11",
         )}
       >
-        <Icon size={large ? 22 : 20} aria-hidden="true" />
+        <Image
+          src={logo}
+          alt="Shri Saurashtra Sthanakwasi Jain Mitra Mandal logo"
+          fill
+          sizes={large ? "56px" : "44px"}
+          className="object-contain"
+          priority
+        />
       </span>
-      <span>
+      <span className="min-w-0">
         <span
           className={cn(
-            "block font-semibold leading-tight",
-            large ? "text-xl tracking-tight" : "text-lg",
+            "block leading-tight font-bold",
+            large ? "text-base sm:text-lg" : "text-sm sm:text-base",
             dark ? "text-white" : "text-brand",
           )}
         >
@@ -42,9 +46,8 @@ export default function BrandLogo({
         </span>
         <span
           className={cn(
-            "block tracking-[0.2em]",
-            large ? "text-xs" : "text-[9px]",
-            dark ? "text-white/60" : "text-gray-500",
+            "block max-w-[220px] text-[9px] font-semibold leading-snug tracking-[0.08em] sm:text-[10px]",
+            dark ? "text-white/75" : "text-ink/65",
           )}
         >
           {subtitle}

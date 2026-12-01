@@ -37,7 +37,7 @@ export default function AdminUserDetailsPage() {
     <main className="min-h-screen bg-canvas">
       <header className="border-b border-line bg-white">
         <div className="mx-auto max-w-6xl px-5 py-4 sm:px-8">
-          <p className="text-xs tracking-widest text-brand-muted">MOSAIC ADMINISTRATION</p>
+          <p className="text-xs tracking-widest text-brand-muted">SSJMM ADMINISTRATION</p>
           <h1 className="mt-1 font-semibold text-brand">Applicant details</h1>
         </div>
       </header>

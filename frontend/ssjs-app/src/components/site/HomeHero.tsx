@@ -11,14 +11,14 @@ export default function HomeHero() {
         <div>
           <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-xs font-semibold tracking-[0.18em] text-brand-light">
             <Sparkles size={15} aria-hidden="true" />
-            A COMMUNITY THAT FEELS LIKE HOME
+            SHRI SAURASHTRA STHANAKWASI JAIN MITRA MANDAL
           </p>
           <h1 className="max-w-3xl text-5xl font-semibold leading-tight tracking-tight sm:text-6xl lg:text-7xl">
             Belong to something{" "}
-            <span className="font-serif italic text-brand-light">meaningful.</span>
+            <span className="font-serif italic text-brand-light">stronger community.</span>
           </h1>
           <p className="mt-7 max-w-xl text-lg leading-8 text-white/70">
-            Mosaic brings people together through shared experiences, thoughtful
+            SSJMM brings members together through shared experiences, thoughtful
             gatherings, and a community that makes room for everyone.
           </p>
           <div className="mt-10 flex flex-wrap gap-4">
@@ -26,7 +26,7 @@ export default function HomeHero() {
               href="/login"
               className="inline-flex items-center gap-2 rounded-xl bg-brand-light px-6 py-3.5 font-semibold text-brand transition hover:bg-white"
             >
-              Join the community <ArrowRight size={18} aria-hidden="true" />
+              Member registration <ArrowRight size={18} aria-hidden="true" />
             </Link>
             <Link
               href="/events"

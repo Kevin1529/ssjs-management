@@ -19,7 +19,7 @@ export default function AdminLoginHero() {
           matters.
         </p>
       </div>
-      <p className="text-xs text-white/40">MOSAIC · ADMINISTRATION</p>
+      <p className="text-xs text-white/40">SSJMM · ADMINISTRATION</p>
       <div className="absolute -bottom-32 -right-24 h-80 w-80 rounded-full border border-white/10" />
     </section>
   );

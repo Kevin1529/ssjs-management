@@ -37,7 +37,7 @@ export default function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-canvas/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4 sm:px-10 lg:px-12">
-        <Link href="/" onClick={closeMenu} aria-label="Mosaic home">
+        <Link href="/" onClick={closeMenu} aria-label="SSJMM home">
           <BrandLogo />
         </Link>
 
@@ -90,6 +90,7 @@ export default function SiteHeader() {
           {logoutError}
         </p>
       )}
+      <div className="rainbow-divider" aria-hidden="true" />
     </header>
   );
 }
