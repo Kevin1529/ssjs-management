@@ -34,10 +34,16 @@ export default function DonationModal({ onClose }: Props) {
 
   useEffect(() => {
     const previouslyFocused = document.activeElement as HTMLElement | null;
-    const previousOverflow = document.body.style.overflow;
+    const { overflow, paddingRight } = document.body.style;
 
+    // Lock page scroll without the layout jump caused by the vanishing scrollbar.
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
     document.body.style.overflow = "hidden";
-    panelRef.current?.focus();
+    if (scrollbarWidth > 0) document.body.style.paddingRight = `${scrollbarWidth}px`;
+
+    // preventScroll: a plain focus() makes the browser scroll (smoothly, because of
+    // `html { scroll-behavior: smooth }`), which reads as a jerky open.
+    panelRef.current?.focus({ preventScroll: true });
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !busyRef.current) closeRef.current();
@@ -46,8 +52,9 @@ export default function DonationModal({ onClose }: Props) {
 
     return () => {
       window.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
-      previouslyFocused?.focus?.();
+      document.body.style.overflow = overflow;
+      document.body.style.paddingRight = paddingRight;
+      previouslyFocused?.focus?.({ preventScroll: true });
     };
   }, []);
 
@@ -55,7 +62,7 @@ export default function DonationModal({ onClose }: Props) {
   // become the containing block of this fixed overlay.
   return createPortal(
     <div
-      className="fixed inset-0 z-[60] overflow-y-auto bg-black/50 p-3 sm:p-6"
+      className="donation-overlay fixed inset-0 z-[60] flex items-end justify-center bg-black/50 sm:items-center sm:p-6"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) requestClose();
       }}
@@ -66,9 +73,10 @@ export default function DonationModal({ onClose }: Props) {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="mx-auto my-4 w-full max-w-3xl rounded-2xl bg-white shadow-2xl outline-none"
+        // Flex column: header and footer stay put, only the form body scrolls.
+        className="donation-panel flex max-h-[100dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl outline-none sm:max-h-[calc(100dvh-3rem)] sm:rounded-2xl"
       >
-        <header className="flex items-start justify-between gap-4 border-b border-line px-6 py-5 sm:px-8">
+        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-6 py-5 sm:px-8">
           <div>
             <h2 id={titleId} className="text-xl font-semibold text-brand">
               Make a donation

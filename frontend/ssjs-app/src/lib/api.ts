@@ -68,9 +68,18 @@ function getResponseMessage(data: unknown, status: number) {
     : `Request failed with status ${status}.`;
 }
 
+interface ApiRequestConfig {
+  /**
+   * Skip the full-screen loading overlay. Use when the caller already shows its
+   * own loading state (e.g. inside a modal, where the overlay would cover it).
+   */
+  silent?: boolean;
+}
+
 export async function apiRequest<T>(
   path: string,
   options: RequestInit = {},
+  { silent = false }: ApiRequestConfig = {},
 ): Promise<T> {
   const baseUrl = getBaseUrl();
   const endpoint = path.replace(/^\/+/, "");
@@ -96,7 +105,7 @@ export async function apiRequest<T>(
     });
   };
 
-  return trackRequest(async () => {
+  const run = async () => {
     let response = await send(requiresCsrf ? await getCsrfToken() : undefined);
 
     if (requiresCsrf && (await isCsrfFailure(response))) {
@@ -114,7 +123,9 @@ export async function apiRequest<T>(
     if (!response.ok) throw new Error(getResponseMessage(data, response.status));
 
     return data as T;
-  });
+  };
+
+  return silent ? run() : trackRequest(run);
 }
 
 /** Fetches a protected file (receipt, certificate) as a Blob using the session cookie. */

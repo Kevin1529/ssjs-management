@@ -67,7 +67,7 @@ export default function SiteHeader() {
           <button
             type="button"
             onClick={openDonate}
-            className="inline-flex items-center gap-2 rounded-xl bg-heritage-red px-4 py-2.5 font-semibold text-white transition hover:bg-red-800"
+            className="btn-donate px-4 py-2.5"
           >
             <HeartHandshake size={17} aria-hidden="true" />
             Donate

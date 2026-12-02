@@ -17,24 +17,26 @@ export const donationService = {
   // --- public ---------------------------------------------------------------
 
   getConfig() {
-    return apiRequest<DonationConfigResponse>("/donations/config");
+    return apiRequest<DonationConfigResponse>("/donations/config", {}, { silent: true });
   },
 
   uploadReceipt(file: File) {
     const formData = new FormData();
     formData.append("file", file);
 
-    return apiRequest<UploadReceiptResponse>("/donations/receipt", {
-      method: "POST",
-      body: formData,
-    });
+    return apiRequest<UploadReceiptResponse>(
+      "/donations/receipt",
+      { method: "POST", body: formData },
+      { silent: true },
+    );
   },
 
   create(payload: CreateDonationPayload) {
-    return apiRequest<CreateDonationResponse>("/donations", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    });
+    return apiRequest<CreateDonationResponse>(
+      "/donations",
+      { method: "POST", body: JSON.stringify(payload) },
+      { silent: true },
+    );
   },
 
   // --- admin ----------------------------------------------------------------

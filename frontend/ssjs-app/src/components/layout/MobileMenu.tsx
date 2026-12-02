@@ -52,7 +52,7 @@ export default function MobileMenu({
           <button
             type="button"
             onClick={onDonate}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-heritage-red px-3 py-3 text-sm font-semibold text-white transition hover:bg-red-800"
+            className="btn-donate mt-3 w-full px-3 py-3 text-sm"
           >
             <HeartHandshake size={17} aria-hidden="true" />
             Donate

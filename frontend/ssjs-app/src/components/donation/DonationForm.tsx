@@ -29,17 +29,26 @@ function Step({ number, title, children }: { number: number; title: string; chil
   );
 }
 
+/** The one scrollable region of the dialog; overscroll-contain stops the page behind from moving. */
+const SCROLL_AREA = "min-h-0 flex-1 overflow-y-auto overscroll-contain [scroll-behavior:auto]";
+
 interface DonationFormProps {
   form: ReturnType<typeof useDonationForm>;
   onClose: () => void;
 }
 
 export default function DonationForm({ form, onClose }: DonationFormProps) {
-  if (form.result) return <DonationSuccess result={form.result} onClose={onClose} />;
+  if (form.result) {
+    return (
+      <div className={SCROLL_AREA}>
+        <DonationSuccess result={form.result} onClose={onClose} />
+      </div>
+    );
+  }
 
   if (form.configLoading) {
     return (
-      <div className="flex justify-center p-20">
+      <div className="flex min-h-[18rem] flex-1 items-center justify-center" role="status" aria-label="Loading donation form">
         <Spinner size={28} />
       </div>
     );
@@ -60,12 +69,14 @@ export default function DonationForm({ form, onClose }: DonationFormProps) {
 
   return (
     <form
+      className="flex min-h-0 flex-1 flex-col"
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
         void form.submit();
       }}
     >
+      <div className={SCROLL_AREA}>
       <Step number={1} title="Donor details">
         <DonorDetailsSection
           values={form.values}
@@ -109,8 +120,9 @@ export default function DonationForm({ form, onClose }: DonationFormProps) {
           onReceiptChange={form.setReceipt}
         />
       </Step>
+      </div>
 
-      <div className="sticky bottom-0 border-t border-line bg-white px-6 py-4 sm:px-8">
+      <div className="shrink-0 border-t border-line bg-white px-6 py-4 sm:px-8">
         {form.submitError && <Alert className="mb-3">{form.submitError}</Alert>}
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
