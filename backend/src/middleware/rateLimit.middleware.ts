@@ -93,3 +93,15 @@ export const uploadRateLimit = createRateLimiter({
   max: 30,
   message: "Too many uploads. Please try again later.",
 });
+
+export const donationUploadRateLimit = createRateLimiter({
+  windowMs: ONE_HOUR_MS,
+  max: 20,
+  message: "Too many receipt uploads. Please try again later.",
+});
+
+export const donationSubmitRateLimit = createRateLimiter({
+  windowMs: ONE_HOUR_MS,
+  max: 10,
+  message: "Too many donation submissions. Please try again later.",
+});

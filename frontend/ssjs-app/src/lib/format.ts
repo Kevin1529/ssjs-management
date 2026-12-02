@@ -25,3 +25,8 @@ export function getFileName(url: string, fallback: string) {
     return name;
   }
 }
+
+/** 1750 -> "₹1,750" (Indian digit grouping). */
+export function formatRupees(amount: number) {
+  return `₹${amount.toLocaleString("en-IN")}`;
+}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HeartHandshake } from "lucide-react";
 import { MAIN_NAV, USER_MENU_NAV } from "@/constants/navigation";
 import type { ActiveRole } from "@/lib/active-role";
 import LogoutButton from "./LogoutButton";
@@ -9,6 +10,7 @@ interface MobileMenuProps {
   loggingOut: boolean;
   onNavigate: () => void;
   onLogout: () => void;
+  onDonate: () => void;
 }
 
 const linkClass =
@@ -23,6 +25,7 @@ export default function MobileMenu({
   loggingOut,
   onNavigate,
   onLogout,
+  onDonate,
 }: MobileMenuProps) {
   const logout = (
     <LogoutButton variant="mobile" loggingOut={loggingOut} onLogout={onLogout} iconSize={16} />
@@ -45,6 +48,15 @@ export default function MobileMenu({
               </Link>
             ))}
           </div>
+
+          <button
+            type="button"
+            onClick={onDonate}
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-heritage-red px-3 py-3 text-sm font-semibold text-white transition hover:bg-red-800"
+          >
+            <HeartHandshake size={17} aria-hidden="true" />
+            Donate
+          </button>
         </section>
 
         <section>

@@ -3,7 +3,8 @@
 import { useCallback, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutGrid, X } from "lucide-react";
+import { HeartHandshake, LayoutGrid, X } from "lucide-react";
+import DonationModal from "@/components/donation/DonationModal";
 import BrandLogo from "@/components/ui/BrandLogo";
 import { MAIN_NAV } from "@/constants/navigation";
 import { useAuthRole } from "@/hooks/useAuthRole";
@@ -19,6 +20,12 @@ export default function SiteHeader() {
   const authRole = useAuthRole();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const closeMenu = useCallback(() => setIsMenuOpen(false), []);
+  const [isDonateOpen, setIsDonateOpen] = useState(false);
+  const openDonate = useCallback(() => {
+    setIsMenuOpen(false);
+    setIsDonateOpen(true);
+  }, []);
+  const closeDonate = useCallback(() => setIsDonateOpen(false), []);
   const { logout, loggingOut, logoutError } = useLogout(authRole, closeMenu);
 
   if (pathname.startsWith("/admin")) {
@@ -26,7 +33,13 @@ export default function SiteHeader() {
 
     return (
       <AdminHeader
-        activePage={pathname.startsWith("/admin/users") ? "users" : "dashboard"}
+        activePage={
+          pathname.startsWith("/admin/users")
+            ? "users"
+            : pathname.startsWith("/admin/donations")
+              ? "donations"
+              : "dashboard"
+        }
         onLogout={logout}
         loggingOut={loggingOut}
         logoutError={logoutError}
@@ -50,6 +63,15 @@ export default function SiteHeader() {
               {item.label}
             </Link>
           ))}
+
+          <button
+            type="button"
+            onClick={openDonate}
+            className="inline-flex items-center gap-2 rounded-xl bg-heritage-red px-4 py-2.5 font-semibold text-white transition hover:bg-red-800"
+          >
+            <HeartHandshake size={17} aria-hidden="true" />
+            Donate
+          </button>
 
           {authRole === "user" ? (
             <AccountMenu onLogout={logout} loggingOut={loggingOut} />
@@ -83,7 +105,10 @@ export default function SiteHeader() {
         loggingOut={loggingOut}
         onNavigate={closeMenu}
         onLogout={logout}
+        onDonate={openDonate}
       />
+
+      {isDonateOpen && <DonationModal onClose={closeDonate} />}
 
       {logoutError && (
         <p role="alert" className="bg-red-50 px-6 py-2 text-right text-sm text-red-700">

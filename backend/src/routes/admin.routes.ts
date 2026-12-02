@@ -10,6 +10,15 @@ import {
   getUserDetails,
   rejectUser,
 } from "../controllers/admin.controller";
+import {
+  adminApproveDonation,
+  adminDownloadCertificate,
+  adminDownloadReceipt,
+  adminGetDonation,
+  adminListDonations,
+  adminRejectDonation,
+  adminResendCertificate,
+} from "../controllers/donation.controller";
 import { uploadProfileFile } from "../controllers/user.controller";
 import { adminAuth } from "../middleware/admin.middleware";
 import { adminLoginRateLimit, uploadRateLimit } from "../middleware/rateLimit.middleware";
@@ -35,5 +44,14 @@ router.post("/add-members", createMember);
 // documents while adding a member. POST /api/admin/upload?type=photo|document
 router.post("/upload", uploadRateLimit, uploadSingleFile, uploadProfileFile);
 router.get("/dashboard/stats", getDashboardStats);
+
+// Donation management (admin session required by adminAuth above).
+router.get("/donations", adminListDonations);
+router.get("/donations/:id", adminGetDonation);
+router.get("/donations/:id/receipt", adminDownloadReceipt);
+router.get("/donations/:id/certificate", adminDownloadCertificate);
+router.patch("/donations/:id/approve", adminApproveDonation);
+router.patch("/donations/:id/reject", adminRejectDonation);
+router.post("/donations/:id/resend-certificate", adminResendCertificate);
 
 export default router;

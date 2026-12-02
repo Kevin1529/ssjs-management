@@ -38,4 +38,38 @@ export const env = {
   frontendOrigins: parseOrigins(),
   /** Optional absolute base URL used to build upload links (e.g. https://api.example.com). */
   publicBaseUrl: process.env.PUBLIC_BASE_URL?.replace(/\/+$/, ""),
+
+  /** Private (never statically served) storage for donation receipts and certificates. */
+  storageDir: process.env.STORAGE_DIR || "",
+
+  /** SMTP settings. Optional: without them emails are logged in development and fail softly in production. */
+  mail: {
+    host: process.env.SMTP_HOST || "",
+    port: Number(process.env.SMTP_PORT) || 587,
+    secure: process.env.SMTP_SECURE === "true",
+    user: process.env.SMTP_USER || "",
+    pass: process.env.SMTP_PASS || "",
+    from: process.env.MAIL_FROM || "",
+    adminNotifyEmail: process.env.ADMIN_NOTIFY_EMAIL || "",
+  },
+
+  /** Organisation and payment details shown on the donation form, emails and certificate. */
+  donation: {
+    orgName: process.env.ORG_NAME || "Shri Saurashtra Sthanakwasi Jain Mitra Mandal",
+    supportEmail: process.env.SUPPORT_EMAIL || "ssjmm.pune@gmail.com",
+    supportPhone: process.env.SUPPORT_PHONE || "",
+    adminPanelUrl: (process.env.ADMIN_PANEL_URL || "").replace(/\/+$/, ""),
+    signatoryName: process.env.SIGNATORY_NAME || "",
+    signatoryTitle: process.env.SIGNATORY_TITLE || "Authorised Signatory",
+    signatureImagePath: process.env.SIGNATURE_IMAGE_PATH || "",
+    bank: {
+      accountName: process.env.BANK_ACCOUNT_NAME || "",
+      bankName: process.env.BANK_NAME || "",
+      accountNumber: process.env.BANK_ACCOUNT_NUMBER || "",
+      ifsc: process.env.BANK_IFSC || "",
+      upiId: process.env.UPI_ID || "",
+      /** Optional absolute URL of a static QR image; otherwise a UPI QR is drawn from `upiId`. */
+      qrImageUrl: process.env.PAYMENT_QR_IMAGE_URL || "",
+    },
+  },
 } as const;

@@ -116,3 +116,23 @@ export async function apiRequest<T>(
     return data as T;
   });
 }
+
+/** Fetches a protected file (receipt, certificate) as a Blob using the session cookie. */
+export async function apiRequestBlob(path: string): Promise<Blob> {
+  const endpoint = path.replace(/^\/+/, "");
+
+  return trackRequest(async () => {
+    const response = await fetch(`${getBaseUrl()}/${endpoint}`, {
+      method: "GET",
+      credentials: "include",
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      const data: unknown = isJson(response) ? await response.json() : null;
+      throw new Error(getResponseMessage(data, response.status));
+    }
+
+    return response.blob();
+  });
+}
