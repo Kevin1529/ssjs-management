@@ -8,5 +8,5 @@ export default function AdminContentFrame({ children }: { children: React.ReactN
   const pathname = usePathname();
 
   if (pathname === ADMIN_LOGIN_PATH) return <>{children}</>;
-  return <div className="md:pl-64">{children}</div>;
+  return <div className="admin-content">{children}</div>;
 }

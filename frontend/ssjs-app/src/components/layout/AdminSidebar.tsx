@@ -24,7 +24,7 @@ export default function AdminSidebar({
   return (
     <aside
       aria-label="Admin sidebar"
-      className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-white/10 bg-brand text-white md:flex"
+      className="admin-sidebar border-r border-white/10 bg-brand text-white"
     >
       <div className="border-b border-white/10 px-5 py-5">
         <Link href="/admin/dashboard" aria-label="Admin dashboard" className="block">

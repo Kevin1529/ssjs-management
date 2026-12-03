@@ -85,3 +85,23 @@ button:disabled { cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) {
   .donation-overlay, .donation-panel { animation: none; }
 }
+
+/* Admin shell. Plain CSS on purpose: this layout must never depend on Tailwind having
+   generated a utility for a newly added file (a stale dev cache left the sidebar short
+   and the page content underneath it). Desktop only; below 768px the header menu is used. */
+.admin-sidebar {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+  display: none;
+  flex-direction: column;
+  width: 16rem;
+  overflow: hidden;
+}
+.admin-content { min-width: 0; }
+@media (min-width: 768px) {
+  .admin-sidebar { display: flex; }
+  .admin-content { padding-left: 16rem; }
+}
