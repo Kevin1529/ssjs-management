@@ -24,7 +24,7 @@ export const EVENTS: SiteEvent[] = [
     title: "Make Something Together",
     description:
       "A beginner-friendly creative session. Bring your curiosity; we’ll bring the supplies.",
-    location: "Mosaic Studio",
+    location: "SSJMM Community",
     type: "CREATIVE WORKSHOP",
   },
   {

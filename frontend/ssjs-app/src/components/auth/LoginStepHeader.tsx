@@ -4,7 +4,7 @@ import type { LoginStep } from "@/hooks/useOtpLogin";
 const content = {
   mobile: {
     Icon: ShieldCheck,
-    eyebrow: "WELCOME TO MOSAIC",
+    eyebrow: "WELCOME TO SSJMM",
     title: "Your community awaits.",
   },
   otp: {

@@ -13,7 +13,7 @@ export default function EventsPage() {
           Gather, explore, belong.
         </h1>
         <p className="mt-5 max-w-2xl text-lg leading-8 text-gray-500">
-          Come as you are. There’s always something good happening at Mosaic.
+          Come as you are. There’s always something meaningful happening at SSJMM.
         </p>
 
         <div className="mt-12 grid gap-5">

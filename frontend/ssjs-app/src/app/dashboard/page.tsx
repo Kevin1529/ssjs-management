@@ -23,7 +23,7 @@ export default function DashboardPage() {
   return (
     <main className="min-h-screen bg-canvas px-5 py-10 sm:px-8">
       <div className="mx-auto max-w-6xl">
-        <p className="text-sm tracking-widest text-brand-muted">MOSAIC MEMBERSHIP</p>
+        <p className="text-sm tracking-widest text-brand-muted">SSJMM MEMBERSHIP</p>
         <h1 className="mt-2 text-3xl font-semibold text-brand">
           Welcome, {user.fullName || "member"}.
         </h1>

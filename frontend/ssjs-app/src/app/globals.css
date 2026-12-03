@@ -1,63 +1,59 @@
 @import "tailwindcss";
 
-/* Design tokens: use `bg-brand`, `text-ink`, `border-line`... instead of hex values. */
+/* SSJMM identity: green from the logo border, red from the emblem,
+   warm cream from the logo background, with subtle gold accents. */
 @theme {
-  --color-brand: #173f35;
-  --color-brand-hover: #245747;
-  --color-brand-accent: #47765c;
-  --color-brand-muted: #78917f;
-  --color-brand-light: #d5e6d7;
-  --color-brand-tint: #e8f0e7;
-  --color-canvas: #f6f5ef;
-  --color-surface-muted: #fafbf8;
-  --color-ink: #29473d;
-  --color-ink-strong: #193b32;
-  --color-line: #e5eae2;
-  --color-line-soft: #edf0ea;
+  --color-brand: #1B2268;
+  --color-brand-hover: #141A50;
+  --color-brand-accent: #4050A0;
+  --color-brand-muted: #7D83B4;
+  --color-brand-light: #E5E7F6;
+  --color-brand-tint: #F0F1FA;
+  --color-canvas: #FFFAE8;
+  --color-surface-muted: #FCFBF5;
+  --color-ink: #3D4058;
+  --color-ink-strong: #20264F;
+  --color-line: #E7E7D8;
+  --color-line-soft: #F0F0E5;
+  --color-heritage-red: #C62828;
+  --color-heritage-gold: #E5B72D;
 }
 
 :root {
   --background: var(--color-canvas);
   --foreground: var(--color-ink-strong);
+  color-scheme: light;
 }
 
-* {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 body {
   margin: 0;
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
-
-button,
-input,
-select,
-textarea {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
-button:disabled {
-  cursor: not-allowed;
-}
-
-::selection {
-  background: var(--color-brand-light);
-  color: var(--color-brand);
-}
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+::selection { background: var(--color-brand-light); color: var(--color-brand); }
 
 @layer components {
   .input {
     @apply min-h-12 w-full rounded-xl border border-line bg-surface-muted px-4 py-3 text-sm text-ink-strong outline-none transition placeholder:text-gray-400 focus:border-brand-accent focus:ring-4 focus:ring-brand-accent/10;
   }
+}
+
+/* SSJMM rainbow divider inspired by the multicolour rings in the official logo. */
+.rainbow-divider {
+  height: 5px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    #E31B23 0%, #E31B23 20%,
+    #F5D21B 20%, #F5D21B 40%,
+    #168447 40%, #168447 60%,
+    #174A9C 60%, #174A9C 80%,
+    #171717 80%, #171717 100%
+  );
 }

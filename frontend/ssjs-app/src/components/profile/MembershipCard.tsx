@@ -9,7 +9,7 @@ export default function MembershipCard({ membershipId }: { membershipId?: string
             <BadgeCheck size={20} aria-hidden="true" />
             <span className="text-xs font-semibold tracking-widest">OFFICIAL MEMBER</span>
           </div>
-          <h2 className="mt-5 font-serif text-3xl italic sm:text-4xl">Welcome to Mosaic.</h2>
+          <h2 className="mt-5 font-serif text-3xl italic sm:text-4xl">Welcome to SSJMM.</h2>
           <p className="mt-3 text-sm text-white/65">Your application has been approved.</p>
         </div>
 
