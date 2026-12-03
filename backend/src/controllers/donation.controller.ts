@@ -12,6 +12,12 @@ import {
   resendDonationReceipt,
   resolveQrImageFile,
 } from "../services/donation.service";
+import {
+  createCategory,
+  deleteCategory,
+  listCategories,
+  updateCategory,
+} from "../services/donationCategory.service";
 import { assertValidReceiptUpload } from "../services/donationStorage.service";
 import type { AdminRequest } from "../types/requests";
 import { AppError } from "../utils/AppError";
@@ -19,6 +25,10 @@ import { asyncHandler } from "../utils/asyncHandler";
 import { parsePagination } from "../utils/pagination";
 import { parseRejectionReason } from "../validators/admin.validator";
 import { requireObjectId } from "../validators/common";
+import {
+  parseCategoryInput,
+  type CategoryInput,
+} from "../validators/donationCategory.validator";
 import {
   parseCreateDonationInput,
   parseDonationListFilters,
@@ -30,13 +40,13 @@ const DONATION_ID_ERROR = "Invalid donation ID";
 // Public (no login): the Donate button is available to every visitor.
 // ---------------------------------------------------------------------------
 
-export const getConfig = (req: Request, res: Response) => {
+export const getConfig = asyncHandler(async (req: Request, res: Response) => {
   // PUBLIC_BASE_URL wins (correct behind proxies); otherwise derive it from the request.
   const apiBaseUrl = env.publicBaseUrl ?? `${req.protocol}://${req.get("host")}`;
 
   res.setHeader("Cache-Control", "no-store");
-  res.status(200).json({ success: true, config: getDonationConfig(apiBaseUrl) });
-};
+  res.status(200).json({ success: true, config: await getDonationConfig(apiBaseUrl) });
+}, "Failed to load donation details");
 
 /**
  * Serves the configured payment QR image. helmet defaults to
@@ -68,7 +78,7 @@ export const uploadReceipt = asyncHandler(async (req: Request, res: Response) =>
 }, "Failed to upload receipt");
 
 export const submitDonation = asyncHandler(async (req: Request, res: Response) => {
-  const input = parseCreateDonationInput(req.body);
+  const input = parseCreateDonationInput(req.body, await listCategories());
   const donation = await createDonation(input, { ip: req.ip });
 
   res.status(201).json({
@@ -171,3 +181,32 @@ export const adminDownloadDonationReceipt = asyncHandler(async (req: Request, re
   sendPrivateFile(res, { ...file, mimeType: "application/pdf" });
 }, "Failed to load receipt");
 
+
+// ---------------------------------------------------------------------------
+// Admin: donation categories
+// ---------------------------------------------------------------------------
+
+const CATEGORY_ID_ERROR = "Invalid category ID";
+
+export const adminListCategories = asyncHandler(async (_req: Request, res: Response) => {
+  res.status(200).json({ success: true, categories: await listCategories() });
+}, "Failed to fetch categories");
+
+export const adminCreateCategory = asyncHandler<AdminRequest>(async (req, res) => {
+  const input = parseCategoryInput(req.body) as CategoryInput;
+  const category = await createCategory(input, { adminId: req.adminId as string, ip: req.ip });
+  res.status(201).json({ success: true, message: "Category added", category });
+}, "Failed to add category");
+
+export const adminUpdateCategory = asyncHandler<AdminRequest>(async (req, res) => {
+  const id = requireObjectId(req.params.id, CATEGORY_ID_ERROR);
+  const input = parseCategoryInput(req.body, { partial: true });
+  const category = await updateCategory(id, input, { adminId: req.adminId as string, ip: req.ip });
+  res.status(200).json({ success: true, message: "Category updated", category });
+}, "Failed to update category");
+
+export const adminDeleteCategory = asyncHandler<AdminRequest>(async (req, res) => {
+  const id = requireObjectId(req.params.id, CATEGORY_ID_ERROR);
+  await deleteCategory(id, { adminId: req.adminId as string, ip: req.ip });
+  res.status(200).json({ success: true, message: "Category removed" });
+}, "Failed to remove category");

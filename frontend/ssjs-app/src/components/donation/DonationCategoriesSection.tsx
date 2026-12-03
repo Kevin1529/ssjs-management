@@ -65,7 +65,14 @@ export default function DonationCategoriesSection({
                     onChange={() => onToggle(category.code)}
                     className="h-5 w-5 rounded border-line accent-brand"
                   />
-                  {category.label}
+                  <span>
+                    {category.label}
+                    {category.labelGu && (
+                      <span lang="gu" className="block text-xs font-normal text-gray-500">
+                        {category.labelGu}
+                      </span>
+                    )}
+                  </span>
                 </label>
 
                 <div className="sm:w-56">

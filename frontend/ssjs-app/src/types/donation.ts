@@ -3,8 +3,33 @@ export type DonationStatusFilter = "ALL" | DonationStatus;
 
 export interface DonationCategoryOption {
   code: string;
+  /** English name (what receipts print). */
   label: string;
+  /** Gujarati name, empty when not set. */
+  labelGu?: string;
   requiresDescription: boolean;
+}
+
+/** A donation category as managed by admins. */
+export interface ManagedDonationCategory {
+  _id: string;
+  code: string;
+  name: string;
+  nameGu: string;
+  isSystem: boolean;
+  requiresDescription: boolean;
+  sortOrder: number;
+}
+
+export interface CategoryListResponse {
+  success: boolean;
+  categories: ManagedDonationCategory[];
+}
+
+export interface CategoryMutationResponse {
+  success: boolean;
+  message: string;
+  category?: ManagedDonationCategory;
 }
 
 export interface DonationPaymentInfo {

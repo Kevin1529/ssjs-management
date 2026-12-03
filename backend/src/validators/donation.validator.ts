@@ -1,5 +1,4 @@
 import {
-  DONATION_CATEGORIES,
   DONATION_LIMITS,
   DONATION_STATUSES,
   IST_OFFSET,
@@ -49,11 +48,21 @@ function parseWholeRupees(value: unknown): number | null {
   return null;
 }
 
-export function parseDonationCategories(value: unknown): DonationLineInput[] {
+/** The slice of a stored category the validator needs. */
+export interface CategoryRule {
+  code: string;
+  name: string;
+  requiresDescription: boolean;
+}
+
+export function parseDonationCategories(
+  value: unknown,
+  allowed: readonly CategoryRule[],
+): DonationLineInput[] {
   if (!Array.isArray(value) || value.length === 0) {
     throw AppError.badRequest("Select at least one donation category");
   }
-  if (value.length > DONATION_CATEGORIES.length) {
+  if (value.length > allowed.length) {
     throw AppError.badRequest("Too many donation categories");
   }
 
@@ -62,33 +71,33 @@ export function parseDonationCategories(value: unknown): DonationLineInput[] {
   return value.map((row) => {
     const data = isRecord(row) ? row : {};
     const code = text(data.code);
-    const category = DONATION_CATEGORIES.find((item) => item.code === code);
+    const category = allowed.find((item) => item.code === code);
     if (!category) throw AppError.badRequest("Invalid donation category");
 
-    if (seen.has(code)) throw AppError.badRequest(`${category.label} was selected more than once`);
+    if (seen.has(code)) throw AppError.badRequest(`${category.name} was selected more than once`);
     seen.add(code);
 
     const amount = parseWholeRupees(data.amount);
     if (amount === null) {
-      throw AppError.badRequest(`Enter a valid whole-rupee amount for ${category.label}`);
+      throw AppError.badRequest(`Enter a valid whole-rupee amount for ${category.name}`);
     }
     if (amount < DONATION_LIMITS.minAmount) {
       throw AppError.badRequest(
-        `Minimum donation for ${category.label} is ₹${DONATION_LIMITS.minAmount}`,
+        `Minimum donation for ${category.name} is ₹${DONATION_LIMITS.minAmount}`,
       );
     }
     if (amount > DONATION_LIMITS.maxAmount) {
-      throw AppError.badRequest(`Amount for ${category.label} is too large`);
+      throw AppError.badRequest(`Amount for ${category.name} is too large`);
     }
 
     const otherDescription = text(data.otherDescription).replace(/\s+/g, " ");
     if (category.requiresDescription) {
       if (!otherDescription) {
-        throw AppError.badRequest(`Describe your donation for ${category.label}`);
+        throw AppError.badRequest(`Describe your donation for ${category.name}`);
       }
       if (otherDescription.length > DONATION_LIMITS.otherDescriptionMaxLength) {
         throw AppError.badRequest(
-          `Description for ${category.label} must be ${DONATION_LIMITS.otherDescriptionMaxLength} characters or fewer`,
+          `Description for ${category.name} must be ${DONATION_LIMITS.otherDescriptionMaxLength} characters or fewer`,
         );
       }
     }
@@ -96,8 +105,8 @@ export function parseDonationCategories(value: unknown): DonationLineInput[] {
     return {
       code,
       label: category.requiresDescription
-        ? `${category.label}: ${otherDescription}`
-        : category.label,
+        ? `${category.name}: ${otherDescription}`
+        : category.name,
       amount,
     };
   });
@@ -107,7 +116,10 @@ export function normalizeUtr(value: unknown): string {
   return text(value).replace(/\s+/g, "").toUpperCase();
 }
 
-export function parseCreateDonationInput(body: unknown): CreateDonationInput {
+export function parseCreateDonationInput(
+  body: unknown,
+  allowedCategories: readonly CategoryRule[],
+): CreateDonationInput {
   const data = isRecord(body) ? body : {};
   const { fullName: nameLimit, address: addressLimit, utr: utrLimit } = DONATION_LIMITS;
 
@@ -141,7 +153,7 @@ export function parseCreateDonationInput(body: unknown): CreateDonationInput {
     );
   }
 
-  const categories = parseDonationCategories(data.categories);
+  const categories = parseDonationCategories(data.categories, allowedCategories);
   // Computed here and never read from the request, so a tampered total is impossible.
   const totalAmount = categories.reduce((sum, line) => sum + line.amount, 0);
 
