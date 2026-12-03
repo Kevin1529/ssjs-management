@@ -1,4 +1,5 @@
 import { randomUUID } from "crypto";
+import fs from "fs";
 import type { RequestHandler } from "express";
 import multer from "multer";
 import { DONATION_RECEIPT_DIR, ensureDonationStorage } from "../config/paths";
@@ -9,7 +10,12 @@ ensureDonationStorage();
 
 const uploader = multer({
   storage: multer.diskStorage({
-    destination: (_req, _file, callback) => callback(null, DONATION_RECEIPT_DIR),
+    destination: (_req, _file, callback) => {
+      fs.mkdir(DONATION_RECEIPT_DIR, { recursive: true }, (error) => {
+        if (error) return callback(error, DONATION_RECEIPT_DIR);
+        callback(null, DONATION_RECEIPT_DIR);
+      });
+    },
     // Server-chosen name: the client's filename is never used on disk.
     filename: (_req, file, callback) =>
       callback(null, `${randomUUID()}${RECEIPT_EXTENSION_BY_MIME[file.mimetype] ?? ""}`),
