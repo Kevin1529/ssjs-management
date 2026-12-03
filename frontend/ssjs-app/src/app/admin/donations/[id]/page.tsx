@@ -1,7 +1,7 @@
 "use client";
 
 import CategoryName from "@/components/ui/CategoryName";
-import { useCallback, useState } from "react";
+import { Suspense, useCallback, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -31,6 +31,14 @@ import { formatRupees } from "@/lib/format";
 import { donationService } from "@/services/donation.service";
 
 export default function AdminDonationDetailsPage() {
+  return (
+    <Suspense fallback={<LoadingScreen />}>
+      <AdminDonationDetailsContent />
+    </Suspense>
+  );
+}
+
+function AdminDonationDetailsContent() {
   const router = useRouter();
   const { id } = useParams<{ id: string }>();
   const { donation, loading, error, setError, reload } = useDonationDetails(id);
