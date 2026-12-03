@@ -1,3 +1,4 @@
+import { listCategories } from "./donationCategory.service";
 import { randomUUID } from "crypto";
 import fs from "fs";
 import path from "path";
@@ -5,7 +6,6 @@ import { env } from "../config/env";
 import { DONATION_GENERATED_RECEIPT_DIR } from "../config/paths";
 import {
   AUDIT_ACTIONS,
-  DONATION_CATEGORIES,
   DONATION_LIMITS,
   DONATION_NUMBER_PREFIX,
   DONATION_TIMEZONE,
@@ -70,7 +70,8 @@ export function resolveQrImageFile(): string | null {
  * Everything the donation form needs; contains no secrets.
  * `apiBaseUrl` is this API's public origin, used to build the QR image link.
  */
-export function getDonationConfig(apiBaseUrl: string) {
+export async function getDonationConfig(apiBaseUrl: string) {
+  const categories = await listCategories();
   const { bank } = env.donation;
 
   // Priority: QR image file on this server > external image URL > (frontend draws from upiId).
@@ -82,7 +83,13 @@ export function getDonationConfig(apiBaseUrl: string) {
   return {
     minAmount: DONATION_LIMITS.minAmount,
     maxAmount: DONATION_LIMITS.maxAmount,
-    categories: DONATION_CATEGORIES.map(({ code, label }) => ({ code, label })),
+    otherDescriptionMaxLength: DONATION_LIMITS.otherDescriptionMaxLength,
+    categories: categories.map(({ code, name, nameGu, requiresDescription }) => ({
+      code,
+      label: name,
+      labelGu: nameGu,
+      requiresDescription,
+    })),
     paymentConfigured: isPaymentConfigured(),
     payment: {
       accountName: bank.accountName,

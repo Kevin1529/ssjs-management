@@ -3,7 +3,33 @@ export type DonationStatusFilter = "ALL" | DonationStatus;
 
 export interface DonationCategoryOption {
   code: string;
+  /** English name (what receipts print). */
   label: string;
+  /** Gujarati name, empty when not set. */
+  labelGu?: string;
+  requiresDescription: boolean;
+}
+
+/** A donation category as managed by admins. */
+export interface ManagedDonationCategory {
+  _id: string;
+  code: string;
+  name: string;
+  nameGu: string;
+  isSystem: boolean;
+  requiresDescription: boolean;
+  sortOrder: number;
+}
+
+export interface CategoryListResponse {
+  success: boolean;
+  categories: ManagedDonationCategory[];
+}
+
+export interface CategoryMutationResponse {
+  success: boolean;
+  message: string;
+  category?: ManagedDonationCategory;
 }
 
 export interface DonationPaymentInfo {
@@ -18,6 +44,7 @@ export interface DonationPaymentInfo {
 export interface DonationConfig {
   minAmount: number;
   maxAmount: number;
+  otherDescriptionMaxLength: number;
   categories: DonationCategoryOption[];
   paymentConfigured: boolean;
   payment: DonationPaymentInfo;
@@ -41,6 +68,8 @@ export interface UploadReceiptResponse {
 export interface DonationLine {
   code: string;
   label: string;
+  /** Gujarati name saved with the donation; absent on older donations. */
+  labelGu?: string;
   amount: number;
 }
 
@@ -49,7 +78,7 @@ export interface CreateDonationPayload {
   email: string;
   mobileNumber: string;
   address: string;
-  categories: Array<{ code: string; amount: number }>;
+  categories: Array<{ code: string; amount: number; otherDescription?: string }>;
   utrNumber: string;
   receiptId: string;
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import CategoryName from "@/components/ui/CategoryName";
+import { Suspense, useCallback, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -30,6 +31,14 @@ import { formatRupees } from "@/lib/format";
 import { donationService } from "@/services/donation.service";
 
 export default function AdminDonationDetailsPage() {
+  return (
+    <Suspense fallback={<LoadingScreen />}>
+      <AdminDonationDetailsContent />
+    </Suspense>
+  );
+}
+
+function AdminDonationDetailsContent() {
   const router = useRouter();
   const { id } = useParams<{ id: string }>();
   const { donation, loading, error, setError, reload } = useDonationDetails(id);
@@ -180,7 +189,9 @@ export default function AdminDonationDetailsPage() {
               <tbody className="divide-y divide-line-soft">
                 {donation.categories.map((line) => (
                   <tr key={line.code}>
-                    <td className="py-3 text-ink-strong">{line.label}</td>
+                    <td className="py-3 text-ink-strong">
+                      <CategoryName label={line.label} labelGu={line.labelGu} />
+                    </td>
                     <td className="py-3 text-right text-ink-strong">{formatRupees(line.amount)}</td>
                   </tr>
                 ))}

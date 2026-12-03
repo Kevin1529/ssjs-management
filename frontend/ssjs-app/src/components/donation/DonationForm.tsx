@@ -95,6 +95,7 @@ export default function DonationForm({ form, onClose }: DonationFormProps) {
           total={form.total}
           onToggle={form.toggleCategory}
           onAmountChange={form.setAmount}
+          onOtherDescriptionChange={(value) => form.setText("otherDescription", value)}
         />
       </Step>
 

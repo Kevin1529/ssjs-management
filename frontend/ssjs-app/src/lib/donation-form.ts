@@ -15,6 +15,7 @@ export interface DonationFormValues {
   mobileNumber: string;
   address: string;
   utrNumber: string;
+  otherDescription: string;
   /** Codes of the ticked categories. */
   selected: string[];
   /** Raw amount text per category code. */
@@ -28,6 +29,7 @@ export const EMPTY_DONATION_FORM: DonationFormValues = {
   mobileNumber: "",
   address: "",
   utrNumber: "",
+  otherDescription: "",
   selected: [],
   amounts: {},
   receipt: null,
@@ -124,6 +126,15 @@ export function validateDonationForm(
   else if (address.length > 300) errors.address = "Address must be 300 characters or fewer.";
 
   Object.assign(errors, validateAmounts(values, config));
+
+  const describedCategory = config.categories.find((category) => category.requiresDescription);
+  if (describedCategory && values.selected.includes(describedCategory.code)) {
+    const description = values.otherDescription.trim().replace(/\s+/g, " ");
+    if (!description) errors.otherDescription = "Describe your other donation cause.";
+    else if (description.length > config.otherDescriptionMaxLength) {
+      errors.otherDescription = `Description must be ${config.otherDescriptionMaxLength} characters or fewer.`;
+    }
+  }
 
   const utr = normalizeUtr(values.utrNumber);
   if (!utr) errors.utrNumber = "UTR / transaction number is required.";

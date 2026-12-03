@@ -10,17 +10,46 @@ export const DONATION_STATUS_LABEL: Record<DonationStatus, string> = {
 };
 
 /**
- * Donation categories. Add or rename here; the frontend reads them from
- * GET /api/donations/config. Each donation stores a snapshot of the label,
- * so renaming never rewrites history.
+ * Default donation categories. They are copied into the database the first time
+ * the app runs; after that admins manage them under Donation Management ->
+ * Categories. Each donation stores a snapshot of the English name, so renaming
+ * or removing a category never rewrites history.
  */
-export const DONATION_CATEGORIES = [
-  { code: "EDUCATION", label: "Education Fund" },
-  { code: "MEDICAL", label: "Medical Support" },
-  { code: "COMMUNITY", label: "Community Development" },
+export const DEFAULT_DONATION_CATEGORIES = [
+  { code: "JEEVDAYA", name: "Jeevdaya", nameGu: "જીવદયા" },
+  { code: "SWAMI_VATSALYA", name: "Swami Vatsalya", nameGu: "સ્વામી વાત્સલ્ય" },
+  { code: "SADHU_SADHVI_VAIYAVACH", name: "Sadhu-Sadhvi Vaiyavach", nameGu: "સાધુ-સાધ્વી વૈયાવચ્ચ" },
+  { code: "CHATURMAS_NIBHAV", name: "Chaturmas Nibhav", nameGu: "ચાતુર્માસ નિભાવ" },
+  { code: "AYAMBIL", name: "Ayambil", nameGu: "આયંબિલ" },
+  {
+    code: "GYANOTEJAK",
+    name: "Gyanotejak (Dharmik) / Vidhotejak",
+    nameGu: "જ્ઞાનોતેજક (ધાર્મિક) / વિદ્યોતેજક",
+  },
+  { code: "MANAVRAHAT", name: "Manavrahat", nameGu: "માનવરાહત" },
+  { code: "CHAAS_PANI_VITRAN", name: "Chaas / Pani vitran", nameGu: "છાસ / પાણી વિતરણ" },
+  { code: "MANDAL_BHET", name: "Mandal Bhet", nameGu: "મંડળ ભેટ" },
+  {
+    code: "UCHHAMANI_PRATIKRAMAN",
+    name: "Uchhamani Pratikraman / Kausag",
+    nameGu: "ઉછામણી પ્રતિક્રમણ / કાઉસગ્ગ",
+  },
+  { code: "PRABHAVNA", name: "Prabhavna", nameGu: "પ્રભાવના" },
+  { code: "NEW_MEMBERS", name: "New Members", nameGu: "નવા સભ્ય" },
+  { code: "GAUTAM_PRASADI", name: "Gautam Prasadi", nameGu: "ગૌતમ પ્રસાદી" },
 ] as const;
 
-export type DonationCategoryCode = (typeof DONATION_CATEGORIES)[number]["code"];
+/** The built-in "Others" category: always present, cannot be removed, asks the donor to describe the cause. */
+export const OTHER_CATEGORY = { code: "OTHER", name: "Others", nameGu: "" } as const;
+/** Keeps "Others" last in every list. */
+export const OTHER_SORT_ORDER = 1_000_000;
+
+export const CATEGORY_LIMITS = {
+  name: { min: 2, max: 80 },
+  nameGu: { max: 80 },
+  /** Ceiling on how many categories can exist. */
+  maxCount: 60,
+} as const;
 
 export const DONATION_LIMITS = {
   /** Minimum per selected category, in whole rupees. */
@@ -30,6 +59,7 @@ export const DONATION_LIMITS = {
   fullName: { min: 2, max: 100 },
   email: 254,
   address: { min: 10, max: 300 },
+  otherDescriptionMaxLength: 100,
   utr: { min: 6, max: 35 },
 } as const;
 
@@ -59,4 +89,7 @@ export const AUDIT_ACTIONS = {
   donationApproved: "DONATION_APPROVED",
   donationRejected: "DONATION_REJECTED",
   receiptResent: "DONATION_RECEIPT_RESENT",
+  categoryCreated: "DONATION_CATEGORY_CREATED",
+  categoryUpdated: "DONATION_CATEGORY_UPDATED",
+  categoryDeleted: "DONATION_CATEGORY_DELETED",
 } as const;

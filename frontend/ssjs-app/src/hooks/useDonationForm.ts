@@ -17,7 +17,13 @@ import { getErrorMessage } from "@/lib/errors";
 import { donationService } from "@/services/donation.service";
 import type { CreateDonationResponse, DonationConfig } from "@/types/donation";
 
-type TextField = "fullName" | "email" | "mobileNumber" | "address" | "utrNumber";
+type TextField =
+  | "fullName"
+  | "email"
+  | "mobileNumber"
+  | "address"
+  | "utrNumber"
+  | "otherDescription";
 
 /** State, live total, validation and the two-step submit (upload receipt, then create). */
 export function useDonationForm() {
@@ -125,10 +131,16 @@ export function useDonationForm() {
         email: values.email.trim(),
         mobileNumber: normalizeDonorMobile(values.mobileNumber),
         address: values.address.trim(),
-        categories: values.selected.map((code) => ({
-          code,
-          amount: parseAmount(values.amounts[code]) ?? 0,
-        })),
+        categories: values.selected.map((code) => {
+          const category = config.categories.find((item) => item.code === code);
+          return {
+            code,
+            amount: parseAmount(values.amounts[code]) ?? 0,
+            ...(category?.requiresDescription
+              ? { otherDescription: values.otherDescription.trim().replace(/\s+/g, " ") }
+              : {}),
+          };
+        }),
         utrNumber: normalizeUtr(values.utrNumber),
         receiptId,
       });

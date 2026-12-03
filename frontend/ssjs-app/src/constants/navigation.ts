@@ -28,10 +28,16 @@ export const ADMIN_NAV = [
     href: "/admin/donations",
     label: "Donation Management",
     icon: HeartHandshake,
+    /** Shown under the item while any donation page is open. */
+    children: [
+      { href: "/admin/donations", label: "Donation Requests" },
+      { href: "/admin/donations/categories", label: "Donation Categories" },
+    ],
   },
 ] as const satisfies ReadonlyArray<{
   key: AdminPage;
   href: string;
   label: string;
   icon: typeof Users;
+  children?: ReadonlyArray<{ href: string; label: string }>;
 }>;

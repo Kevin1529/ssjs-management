@@ -12,6 +12,10 @@ import {
 } from "../controllers/admin.controller";
 import {
   adminApproveDonation,
+  adminCreateCategory,
+  adminDeleteCategory,
+  adminListCategories,
+  adminUpdateCategory,
   adminDownloadDonationReceipt,
   adminDownloadReceipt,
   adminGetDonation,
@@ -53,5 +57,11 @@ router.get("/donations/:id/donation-receipt", adminDownloadDonationReceipt);
 router.patch("/donations/:id/approve", adminApproveDonation);
 router.patch("/donations/:id/reject", adminRejectDonation);
 router.post("/donations/:id/resend-receipt", adminResendDonationReceipt);
+
+// Donation categories (shown on the donate form).
+router.get("/donation-categories", adminListCategories);
+router.post("/donation-categories", adminCreateCategory);
+router.patch("/donation-categories/:id", adminUpdateCategory);
+router.delete("/donation-categories/:id", adminDeleteCategory);
 
 export default router;

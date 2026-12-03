@@ -5,6 +5,8 @@ export interface IDonationCategoryLine {
   code: string;
   /** Snapshot of the label at submission time. */
   label: string;
+  /** Snapshot of the Gujarati name, empty when the category had none. */
+  labelGu?: string;
   /** Whole rupees. */
   amount: number;
 }
@@ -51,6 +53,7 @@ const CategoryLineSchema = new Schema<IDonationCategoryLine>(
   {
     code: { type: String, required: true },
     label: { type: String, required: true },
+    labelGu: { type: String, default: "" },
     amount: { type: Number, required: true, min: 1 },
   },
   { _id: false },

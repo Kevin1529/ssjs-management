@@ -1,5 +1,7 @@
 import { apiRequest, apiRequestBlob } from "@/lib/api";
 import type {
+  CategoryListResponse,
+  CategoryMutationResponse,
   CreateDonationPayload,
   CreateDonationResponse,
   DonationConfigResponse,
@@ -75,6 +77,32 @@ export const donationService = {
       `/admin/donations/${idPath(id)}/resend-receipt`,
       { method: "POST" },
     );
+  },
+
+  // --- categories -------------------------------------------------------------
+
+  listCategories() {
+    return apiRequest<CategoryListResponse>("/admin/donation-categories");
+  },
+
+  createCategory(payload: { name: string; nameGu: string }) {
+    return apiRequest<CategoryMutationResponse>("/admin/donation-categories", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  updateCategory(id: string, payload: { name: string; nameGu: string }) {
+    return apiRequest<CategoryMutationResponse>(`/admin/donation-categories/${idPath(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteCategory(id: string) {
+    return apiRequest<CategoryMutationResponse>(`/admin/donation-categories/${idPath(id)}`, {
+      method: "DELETE",
+    });
   },
 
   getPaymentProofBlob(id: string) {
