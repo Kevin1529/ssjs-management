@@ -68,6 +68,8 @@ export interface UploadReceiptResponse {
 export interface DonationLine {
   code: string;
   label: string;
+  /** Gujarati name saved with the donation; absent on older donations. */
+  labelGu?: string;
   amount: number;
 }
 

@@ -17,6 +17,7 @@ const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 export interface DonationLineInput {
   code: string;
   label: string;
+  labelGu: string;
   amount: number;
 }
 
@@ -52,6 +53,7 @@ function parseWholeRupees(value: unknown): number | null {
 export interface CategoryRule {
   code: string;
   name: string;
+  nameGu?: string;
   requiresDescription: boolean;
 }
 
@@ -107,6 +109,7 @@ export function parseDonationCategories(
       label: category.requiresDescription
         ? `${category.name}: ${otherDescription}`
         : category.name,
+      labelGu: category.nameGu || "",
       amount,
     };
   });

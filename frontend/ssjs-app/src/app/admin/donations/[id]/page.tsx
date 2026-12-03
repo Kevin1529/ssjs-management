@@ -1,5 +1,6 @@
 "use client";
 
+import CategoryName from "@/components/ui/CategoryName";
 import { useCallback, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -180,7 +181,9 @@ export default function AdminDonationDetailsPage() {
               <tbody className="divide-y divide-line-soft">
                 {donation.categories.map((line) => (
                   <tr key={line.code}>
-                    <td className="py-3 text-ink-strong">{line.label}</td>
+                    <td className="py-3 text-ink-strong">
+                      <CategoryName label={line.label} labelGu={line.labelGu} />
+                    </td>
                     <td className="py-3 text-right text-ink-strong">{formatRupees(line.amount)}</td>
                   </tr>
                 ))}

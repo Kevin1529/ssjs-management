@@ -65,7 +65,7 @@ function summaryTable(donation: IDonation): string {
   const rows = donation.categories
     .map(
       (line) =>
-        `<tr><td style="padding:6px 0;">${escapeHtml(line.label)}</td><td align="right" style="padding:6px 0;">${escapeHtml(formatRupees(line.amount))}</td></tr>`,
+        `<tr><td style="padding:6px 0;">${escapeHtml(line.label)}${line.labelGu ? ` <span style="color:#6B6B6B;">(${escapeHtml(line.labelGu)})</span>` : ""}</td><td align="right" style="padding:6px 0;">${escapeHtml(formatRupees(line.amount))}</td></tr>`,
     )
     .join("");
 
@@ -77,7 +77,7 @@ function summaryTable(donation: IDonation): string {
 
 const summaryText = (donation: IDonation): string =>
   [
-    ...donation.categories.map((line) => `- ${line.label}: ${formatRupees(line.amount)}`),
+    ...donation.categories.map((line) => `- ${line.label}${line.labelGu ? ` (${line.labelGu})` : ""}: ${formatRupees(line.amount)}`),
     `Total: ${formatRupees(donation.totalAmount)}`,
   ].join("\n");
 

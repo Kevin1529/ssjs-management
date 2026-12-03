@@ -1,3 +1,4 @@
+import CategoryName from "@/components/ui/CategoryName";
 import { cn } from "@/lib/cn";
 import TextField from "@/components/form/TextField";
 import { amountErrorKey, type DonationFormErrors, type DonationFormValues } from "@/lib/donation-form";
@@ -65,14 +66,7 @@ export default function DonationCategoriesSection({
                     onChange={() => onToggle(category.code)}
                     className="h-5 w-5 rounded border-line accent-brand"
                   />
-                  <span>
-                    {category.label}
-                    {category.labelGu && (
-                      <span lang="gu" className="block text-xs font-normal text-gray-500">
-                        {category.labelGu}
-                      </span>
-                    )}
-                  </span>
+                  <CategoryName label={category.label} labelGu={category.labelGu} />
                 </label>
 
                 <div className="sm:w-56">
