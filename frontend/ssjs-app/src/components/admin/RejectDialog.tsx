@@ -7,6 +7,10 @@ import Button from "@/components/ui/Button";
 
 interface RejectDialogProps {
   applicantName?: string;
+  /** Overrides for non-member uses, e.g. donations. */
+  title?: string;
+  description?: string;
+  placeholder?: string;
   reason: string;
   onReasonChange: (value: string) => void;
   onCancel: () => void;
@@ -16,6 +20,9 @@ interface RejectDialogProps {
 
 export default function RejectDialog({
   applicantName,
+  title = "Reject application",
+  description,
+  placeholder = "Explain what needs to be corrected...",
   reason,
   onReasonChange,
   onCancel,
@@ -43,7 +50,7 @@ export default function RejectDialog({
       >
         <div className="flex items-center justify-between">
           <h3 id={titleId} className="text-lg font-semibold text-brand">
-            Reject application
+            {title}
           </h3>
           <button
             type="button"
@@ -56,15 +63,15 @@ export default function RejectDialog({
         </div>
 
         <p className="mt-2 text-sm text-gray-500">
-          Enter the reason for rejecting {applicantName ? `${applicantName}’s` : "this"}{" "}
-          application. The user will be able to see this reason.
+          {description ??
+            `Enter the reason for rejecting ${applicantName ? `${applicantName}’s` : "this"} application. The user will be able to see this reason.`}
         </p>
 
         <RejectionReasonField
           hideLabel
           value={reason}
           onChange={onReasonChange}
-          placeholder="Explain what needs to be corrected..."
+          placeholder={placeholder}
           className="mt-5"
         />
 

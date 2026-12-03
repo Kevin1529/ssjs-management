@@ -17,3 +17,13 @@ export const DOCUMENT_UPLOAD = {
 
 export const PHOTO_ACCEPT = PHOTO_UPLOAD.types.join(",");
 export const DOCUMENT_ACCEPT = DOCUMENT_UPLOAD.types.join(",");
+
+export const RECEIPT_UPLOAD = {
+  types: ["application/pdf", "image/jpeg", "image/png"],
+  maxBytes: 5 * MB,
+  hint: "PDF, JPG or PNG. Maximum 5 MB.",
+  typeError: "Payment receipt must be a PDF, JPG or PNG file.",
+  sizeError: "Payment receipt must be 5 MB or smaller.",
+} as const;
+
+export const RECEIPT_ACCEPT = RECEIPT_UPLOAD.types.join(",");

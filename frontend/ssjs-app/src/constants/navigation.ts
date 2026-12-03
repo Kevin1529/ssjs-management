@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users } from "lucide-react";
+import { HeartHandshake, LayoutDashboard, Users } from "lucide-react";
 
 export const MAIN_NAV = [
   { href: "/", label: "Home" },
@@ -18,11 +18,17 @@ export const USER_MENU_NAV = [
   { href: "/account-settings", label: "Profile" },
 ] as const;
 
-export type AdminPage = "dashboard" | "users";
+export type AdminPage = "dashboard" | "users" | "donations";
 
 export const ADMIN_NAV = [
   { key: "dashboard", href: "/admin/dashboard", label: "Overview", icon: LayoutDashboard },
   { key: "users", href: "/admin/users", label: "Members", icon: Users },
+  {
+    key: "donations",
+    href: "/admin/donations",
+    label: "Donation Management",
+    icon: HeartHandshake,
+  },
 ] as const satisfies ReadonlyArray<{
   key: AdminPage;
   href: string;

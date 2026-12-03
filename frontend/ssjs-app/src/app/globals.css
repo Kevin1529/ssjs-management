@@ -57,3 +57,51 @@ button:disabled { cursor: not-allowed; }
     #171717 80%, #171717 100%
   );
 }
+
+/* Donate call-to-action. Plain CSS (not utilities) so it always renders with its own
+   background, never white-on-cream, and it stays readable on the cream header. */
+.btn-donate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  background-color: #C62828;
+  color: #FFFFFF;
+  font-weight: 600;
+  line-height: 1.25;
+  box-shadow: 0 1px 2px rgba(198, 40, 40, 0.3);
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+.btn-donate:hover { background-color: #A81F1F; }
+.btn-donate:active { transform: translateY(1px); }
+.btn-donate:focus-visible { outline: 3px solid rgba(198, 40, 40, 0.35); outline-offset: 2px; }
+
+/* Donation dialog entrance. Opacity/transform only, so it stays on the GPU and feels smooth. */
+@keyframes donation-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes donation-panel-in { from { opacity: 0; transform: translateY(16px) scale(0.985); } to { opacity: 1; transform: none; } }
+.donation-overlay { animation: donation-fade-in 0.18s ease-out; }
+.donation-panel { animation: donation-panel-in 0.22s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .donation-overlay, .donation-panel { animation: none; }
+}
+
+/* Admin shell. Plain CSS on purpose: this layout must never depend on Tailwind having
+   generated a utility for a newly added file (a stale dev cache left the sidebar short
+   and the page content underneath it). Desktop only; below 768px the header menu is used. */
+.admin-sidebar {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+  display: none;
+  flex-direction: column;
+  width: 16rem;
+  overflow: hidden;
+}
+.admin-content { min-width: 0; }
+@media (min-width: 768px) {
+  .admin-sidebar { display: flex; }
+  .admin-content { padding-left: 16rem; }
+}

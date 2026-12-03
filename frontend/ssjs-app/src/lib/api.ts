@@ -68,9 +68,18 @@ function getResponseMessage(data: unknown, status: number) {
     : `Request failed with status ${status}.`;
 }
 
+interface ApiRequestConfig {
+  /**
+   * Skip the full-screen loading overlay. Use when the caller already shows its
+   * own loading state (e.g. inside a modal, where the overlay would cover it).
+   */
+  silent?: boolean;
+}
+
 export async function apiRequest<T>(
   path: string,
   options: RequestInit = {},
+  { silent = false }: ApiRequestConfig = {},
 ): Promise<T> {
   const baseUrl = getBaseUrl();
   const endpoint = path.replace(/^\/+/, "");
@@ -96,7 +105,7 @@ export async function apiRequest<T>(
     });
   };
 
-  return trackRequest(async () => {
+  const run = async () => {
     let response = await send(requiresCsrf ? await getCsrfToken() : undefined);
 
     if (requiresCsrf && (await isCsrfFailure(response))) {
@@ -114,5 +123,27 @@ export async function apiRequest<T>(
     if (!response.ok) throw new Error(getResponseMessage(data, response.status));
 
     return data as T;
+  };
+
+  return silent ? run() : trackRequest(run);
+}
+
+/** Fetches a protected file (payment proof, donation receipt) as a Blob using the session cookie. */
+export async function apiRequestBlob(path: string): Promise<Blob> {
+  const endpoint = path.replace(/^\/+/, "");
+
+  return trackRequest(async () => {
+    const response = await fetch(`${getBaseUrl()}/${endpoint}`, {
+      method: "GET",
+      credentials: "include",
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      const data: unknown = isJson(response) ? await response.json() : null;
+      throw new Error(getResponseMessage(data, response.status));
+    }
+
+    return response.blob();
   });
 }
