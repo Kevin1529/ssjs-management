@@ -1,14 +1,16 @@
 import type { Request, Response } from "express";
+import { env } from "../config/env";
 import {
   approveDonation,
   createDonation,
-  getCertificateFile,
+  getDonationReceiptFile,
   getDonationById,
   getDonationConfig,
   getReceiptFile,
   listDonations,
   rejectDonation,
-  resendCertificate,
+  resendDonationReceipt,
+  resolveQrImageFile,
 } from "../services/donation.service";
 import { assertValidReceiptUpload } from "../services/donationStorage.service";
 import type { AdminRequest } from "../types/requests";
@@ -28,9 +30,26 @@ const DONATION_ID_ERROR = "Invalid donation ID";
 // Public (no login): the Donate button is available to every visitor.
 // ---------------------------------------------------------------------------
 
-export const getConfig = (_req: Request, res: Response) => {
+export const getConfig = (req: Request, res: Response) => {
+  // PUBLIC_BASE_URL wins (correct behind proxies); otherwise derive it from the request.
+  const apiBaseUrl = env.publicBaseUrl ?? `${req.protocol}://${req.get("host")}`;
+
   res.setHeader("Cache-Control", "no-store");
-  res.status(200).json({ success: true, config: getDonationConfig() });
+  res.status(200).json({ success: true, config: getDonationConfig(apiBaseUrl) });
+};
+
+/**
+ * Serves the configured payment QR image. helmet defaults to
+ * Cross-Origin-Resource-Policy: same-origin, which would make the browser refuse to
+ * show this image on the frontend's origin, so it is relaxed for this one public file.
+ */
+export const getPaymentQr = (_req: Request, res: Response) => {
+  const file = resolveQrImageFile();
+  if (!file) return void res.status(404).json({ success: false, message: "QR image not configured" });
+
+  res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+  res.setHeader("Cache-Control", "public, max-age=300");
+  res.sendFile(file);
 };
 
 export const uploadReceipt = asyncHandler(async (req: Request, res: Response) => {
@@ -54,7 +73,7 @@ export const submitDonation = asyncHandler(async (req: Request, res: Response) =
 
   res.status(201).json({
     success: true,
-    message: `Thank you for your donation. Your Donation Reference Number is ${donation.donationNo}. Your donation request has been submitted successfully. After verification and approval, the donation certificate (PDF) will be generated and sent to your registered email within 48 hours.`,
+    message: `Thank you for your donation. Your Donation Reference Number is ${donation.donationNo}. Your donation request has been submitted successfully. After verification and approval, the donation receipt (PDF) will be generated and sent to your registered email within 48 hours.`,
     donationNo: donation.donationNo,
     totalAmount: donation.totalAmount,
     status: donation.status,
@@ -93,8 +112,8 @@ export const adminApproveDonation = asyncHandler<AdminRequest>(async (req, res) 
   res.status(200).json({
     success: true,
     message: emailSent
-      ? "Donation approved and certificate emailed to the donor"
-      : "Donation approved, but the certificate email could not be sent. Use Resend certificate to retry.",
+      ? "Donation approved and receipt emailed to the donor"
+      : "Donation approved, but the receipt email could not be sent. Use Resend receipt to retry.",
     emailSent,
     donation: await getDonationById(donation.id),
   });
@@ -117,18 +136,18 @@ export const adminRejectDonation = asyncHandler<AdminRequest>(async (req, res) =
   });
 }, "Failed to reject donation");
 
-export const adminResendCertificate = asyncHandler<AdminRequest>(async (req, res) => {
+export const adminResendDonationReceipt = asyncHandler<AdminRequest>(async (req, res) => {
   const id = requireObjectId(req.params.id, DONATION_ID_ERROR);
-  const emailSent = await resendCertificate(id, req.adminId as string, { ip: req.ip });
+  const emailSent = await resendDonationReceipt(id, req.adminId as string, { ip: req.ip });
 
   res.status(emailSent ? 200 : 502).json({
     success: emailSent,
     emailSent,
     message: emailSent
-      ? "Certificate emailed to the donor"
-      : "The certificate email could not be sent. Check the mail configuration and try again.",
+      ? "Receipt emailed to the donor"
+      : "The receipt email could not be sent. Check the mail configuration and try again.",
   });
-}, "Failed to resend certificate");
+}, "Failed to resend receipt");
 
 /** Files are private: served only here, inline, with sniffing disabled. */
 function sendPrivateFile(
@@ -147,8 +166,8 @@ export const adminDownloadReceipt = asyncHandler(async (req: Request, res: Respo
   sendPrivateFile(res, file);
 }, "Failed to load receipt");
 
-export const adminDownloadCertificate = asyncHandler(async (req: Request, res: Response) => {
-  const file = await getCertificateFile(requireObjectId(req.params.id, DONATION_ID_ERROR));
+export const adminDownloadDonationReceipt = asyncHandler(async (req: Request, res: Response) => {
+  const file = await getDonationReceiptFile(requireObjectId(req.params.id, DONATION_ID_ERROR));
   sendPrivateFile(res, { ...file, mimeType: "application/pdf" });
-}, "Failed to load certificate");
+}, "Failed to load receipt");
 

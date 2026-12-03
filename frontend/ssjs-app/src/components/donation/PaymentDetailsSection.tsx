@@ -31,21 +31,39 @@ function CopyButton({ value, label }: { value: string; label: string }) {
       aria-label={`Copy ${label}`}
       className="rounded-lg p-1.5 text-brand-muted transition hover:bg-brand-tint hover:text-brand"
     >
-      {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+      {copied ? (
+        <Check
+          size={15}
+          aria-hidden="true"
+        />
+      ) : (
+        <Copy
+          size={15}
+          aria-hidden="true"
+        />
+      )}
     </button>
   );
 }
 
 export default function PaymentDetailsSection({ config, total }: Props) {
   const { payment } = config;
+  // The configured QR image can fail (wrong URL, server down); then fall back to a UPI QR.
+  const [imageFailed, setImageFailed] = useState(false);
 
   if (!config.paymentConfigured) {
-    return <Alert>Online payment details are not available right now. Please contact us.</Alert>;
+    return (
+      <Alert>
+        Online payment details are not available right now. Please contact us.
+      </Alert>
+    );
   }
-
+  console.log("Payment details:", payment);
   const upiLink = payment.upiId
     ? buildUpiLink(payment.upiId, payment.accountName, total, "Donation")
     : null;
+  const showImage = Boolean(payment.qrImageUrl) && !imageFailed;
+  const showUpiQr = !showImage && Boolean(upiLink);
 
   const rows: Array<[string, string]> = [
     ["Account name", payment.accountName],
@@ -57,29 +75,37 @@ export default function PaymentDetailsSection({ config, total }: Props) {
   return (
     <div className="grid gap-6 sm:grid-cols-[auto_1fr] sm:items-start">
       <div className="mx-auto text-center">
-        <div className="rounded-2xl border border-line bg-white p-3">
-          {payment.qrImageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element -- admin-supplied URL, arbitrary host
+        <div className="flex min-h-[11rem] min-w-[11rem] items-center justify-center rounded-2xl border border-line bg-white p-3">
+          {showImage ? (
+            // eslint-disable-next-line @next/next/no-img-element -- admin-configured URL, arbitrary host
             <img
-              src={payment.qrImageUrl}
+              src={payment.qrImageUrl ?? undefined}
               alt="Payment QR code"
-              width={176}
-              height={176}
               className="h-44 w-44 object-contain"
+              onError={() => setImageFailed(true)}
             />
-          ) : upiLink ? (
-            <QRCodeSVG value={upiLink} size={176} level="M" title="UPI payment QR code" />
+          ) : showUpiQr && upiLink ? (
+            <QRCodeSVG
+              value={upiLink}
+              size={176}
+              level="M"
+              title="UPI payment QR code"
+            />
           ) : (
-            <p className="flex h-44 w-44 items-center justify-center text-xs text-gray-500">
-              QR code unavailable. Use the bank details.
+            <p className="max-w-[10rem] text-xs text-gray-500">
+              {imageFailed
+                ? "The QR image could not be loaded. Please use the bank details."
+                : "QR code is not available. Please use the bank details."}
             </p>
           )}
         </div>
-        <p className="mt-2 text-xs text-gray-500">
-          {upiLink && !payment.qrImageUrl
-            ? `Scan to pay exactly ${formatRupees(total)}`
-            : `Pay ${formatRupees(total)}`}
-        </p>
+        {(showImage || showUpiQr) && (
+          <p className="mt-2 text-xs text-gray-500">
+            {showUpiQr
+              ? `Scan to pay exactly ${formatRupees(total)}`
+              : `Scan and pay ${formatRupees(total)}`}
+          </p>
+        )}
       </div>
 
       <dl className="rounded-2xl border border-line bg-white">
@@ -90,9 +116,14 @@ export default function PaymentDetailsSection({ config, total }: Props) {
           >
             <div className="min-w-0">
               <dt className="text-xs text-gray-400">{label}</dt>
-              <dd className="mt-0.5 break-words text-sm font-medium text-ink-strong">{value}</dd>
+              <dd className="mt-0.5 break-words text-sm font-medium text-ink-strong">
+                {value}
+              </dd>
             </div>
-            <CopyButton value={value} label={label} />
+            <CopyButton
+              value={value}
+              label={label}
+            />
           </div>
         ))}
       </dl>

@@ -35,7 +35,7 @@ export default function DonorDetailsSection({ values, errors, showErrors, onChan
           maxLength={254}
           onChange={(event) => onChange("email", event.target.value)}
           aria-invalid={Boolean(error("email"))}
-          hint="Your certificate will be sent here."
+          hint="Your donation receipt will be sent here."
           required
         />
       </Field>

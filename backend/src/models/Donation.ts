@@ -38,8 +38,8 @@ export interface IDonation extends Document {
   rejectedAt?: Date;
   rejectedBy?: Types.ObjectId;
   rejectionReason?: string;
-  certificateFilePath?: string;
-  certificateEmailedAt?: Date;
+  donationReceiptFilePath?: string;
+  donationReceiptEmailedAt?: Date;
   /** Last email failure (approval/rejection), so admins can see and retry. */
   lastEmailError?: string;
   createdAt: Date;
@@ -89,8 +89,8 @@ const DonationSchema = new Schema<IDonation>(
     rejectedBy: { type: Schema.Types.ObjectId, ref: "Admin" },
     rejectionReason: String,
 
-    certificateFilePath: String,
-    certificateEmailedAt: Date,
+    donationReceiptFilePath: String,
+    donationReceiptEmailedAt: Date,
     lastEmailError: String,
   },
   { timestamps: true },

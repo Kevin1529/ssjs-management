@@ -58,5 +58,5 @@ export const AUDIT_ACTIONS = {
   donationSubmitted: "DONATION_SUBMITTED",
   donationApproved: "DONATION_APPROVED",
   donationRejected: "DONATION_REJECTED",
-  certificateResent: "DONATION_CERTIFICATE_RESENT",
+  receiptResent: "DONATION_RECEIPT_RESENT",
 } as const;

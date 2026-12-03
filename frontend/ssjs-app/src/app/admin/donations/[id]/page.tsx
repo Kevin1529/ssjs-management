@@ -88,7 +88,7 @@ export default function AdminDonationDetailsPage() {
         {donation.lastEmailError && (
           <Alert className="mb-5">
             The last email to the donor failed ({donation.lastEmailError}).
-            {approved && " Use “Resend certificate” to retry."}
+            {approved && " Use “Resend receipt” to retry."}
           </Alert>
         )}
 
@@ -140,8 +140,8 @@ export default function AdminDonationDetailsPage() {
               )}
               {approved && (
                 <DetailItem
-                  label="Certificate emailed"
-                  value={formatDateTime(donation.certificateEmailedAt) || "Not yet sent"}
+                  label="Receipt emailed"
+                  value={formatDateTime(donation.donationReceiptEmailedAt) || "Not yet sent"}
                 />
               )}
               {donation.status === "REJECTED" && (
@@ -151,16 +151,16 @@ export default function AdminDonationDetailsPage() {
 
             <div className="mt-6 flex flex-wrap gap-3">
               <DonationFileButton
-                label="View receipt"
-                fileName={`${donation.donationNo}-receipt.${receiptExt}`}
-                load={() => donationService.getReceiptBlob(donation._id)}
+                label="View payment proof"
+                fileName={`${donation.donationNo}-payment-proof.${receiptExt}`}
+                load={() => donationService.getPaymentProofBlob(donation._id)}
                 onError={setError}
               />
               {approved && (
                 <DonationFileButton
-                  label="View certificate"
-                  fileName={`Donation-Certificate-${donation.donationNo}.pdf`}
-                  load={() => donationService.getCertificateBlob(donation._id)}
+                  label="View donation receipt"
+                  fileName={`Donation-Receipt-${donation.donationNo}.pdf`}
+                  load={() => donationService.getDonationReceiptBlob(donation._id)}
                   onError={setError}
                 />
               )}
@@ -219,7 +219,7 @@ export default function AdminDonationDetailsPage() {
                 onClick={() => void review.approve(donation)}
                 icon={<Check size={17} />}
               >
-                Approve &amp; send certificate
+                Approve &amp; send receipt
               </Button>
               <Button
                 variant="dangerOutline"
@@ -242,7 +242,7 @@ export default function AdminDonationDetailsPage() {
               onClick={() => void review.resend(donation)}
               icon={<Mail size={17} />}
             >
-              Resend certificate
+              Resend receipt
             </Button>
           </div>
         )}

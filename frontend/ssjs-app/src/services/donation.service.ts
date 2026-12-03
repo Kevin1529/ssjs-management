@@ -7,7 +7,7 @@ import type {
   DonationListParams,
   DonationListResponse,
   DonationReviewResponse,
-  ResendCertificateResponse,
+  ResendReceiptResponse,
   UploadReceiptResponse,
 } from "@/types/donation";
 
@@ -70,18 +70,18 @@ export const donationService = {
     });
   },
 
-  resendCertificate(id: string) {
-    return apiRequest<ResendCertificateResponse>(
-      `/admin/donations/${idPath(id)}/resend-certificate`,
+  resendReceipt(id: string) {
+    return apiRequest<ResendReceiptResponse>(
+      `/admin/donations/${idPath(id)}/resend-receipt`,
       { method: "POST" },
     );
   },
 
-  getReceiptBlob(id: string) {
+  getPaymentProofBlob(id: string) {
     return apiRequestBlob(`/admin/donations/${idPath(id)}/receipt`);
   },
 
-  getCertificateBlob(id: string) {
-    return apiRequestBlob(`/admin/donations/${idPath(id)}/certificate`);
+  getDonationReceiptBlob(id: string) {
+    return apiRequestBlob(`/admin/donations/${idPath(id)}/donation-receipt`);
   },
 };

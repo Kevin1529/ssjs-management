@@ -82,7 +82,7 @@ export default function DonationModal({ onClose }: Props) {
               Make a donation
             </h2>
             <p className="mt-1 text-sm text-gray-500">
-              Your certificate is emailed after we verify the payment.
+              Your receipt is emailed after we verify the payment.
             </p>
           </div>
           <button

@@ -39,7 +39,7 @@ export const env = {
   /** Optional absolute base URL used to build upload links (e.g. https://api.example.com). */
   publicBaseUrl: process.env.PUBLIC_BASE_URL?.replace(/\/+$/, ""),
 
-  /** Private (never statically served) storage for donation receipts and certificates. */
+  /** Private (never statically served) storage for donation receipts and receipts. */
   storageDir: process.env.STORAGE_DIR || "",
 
   /** SMTP settings. Optional: without them emails are logged in development and fail softly in production. */
@@ -53,7 +53,7 @@ export const env = {
     adminNotifyEmail: process.env.ADMIN_NOTIFY_EMAIL || "",
   },
 
-  /** Organisation and payment details shown on the donation form, emails and certificate. */
+  /** Organisation and payment details shown on the donation form, emails and receipt. */
   donation: {
     orgName: process.env.ORG_NAME || "Shri Saurashtra Sthanakwasi Jain Mitra Mandal",
     supportEmail: process.env.SUPPORT_EMAIL || "ssjmm.pune@gmail.com",
@@ -62,6 +62,11 @@ export const env = {
     signatoryName: process.env.SIGNATORY_NAME || "",
     signatoryTitle: process.env.SIGNATORY_TITLE || "Authorised Signatory",
     signatureImagePath: process.env.SIGNATURE_IMAGE_PATH || "",
+    /** Optional replacement for the embedded logo (PNG/JPG path on the server). */
+    logoPath: process.env.ORG_LOGO_PATH || "",
+    /** Printed under the organisation name on the receipt. */
+    address: process.env.ORG_ADDRESS || "",
+    registrationNo: process.env.ORG_REGISTRATION_NO || "",
     bank: {
       accountName: process.env.BANK_ACCOUNT_NAME || "",
       bankName: process.env.BANK_NAME || "",
@@ -70,6 +75,8 @@ export const env = {
       upiId: process.env.UPI_ID || "",
       /** Optional absolute URL of a static QR image; otherwise a UPI QR is drawn from `upiId`. */
       qrImageUrl: process.env.PAYMENT_QR_IMAGE_URL || "",
+      /** Optional path to your payment QR image on the server; served at GET /api/donations/payment-qr. */
+      qrImagePath: process.env.PAYMENT_QR_IMAGE_PATH || "",
     },
   },
 } as const;

@@ -80,7 +80,7 @@ export interface Donation {
   approvedAt?: string;
   rejectedAt?: string;
   rejectionReason?: string;
-  certificateEmailedAt?: string;
+  donationReceiptEmailedAt?: string;
   lastEmailError?: string;
 }
 
@@ -122,7 +122,7 @@ export interface DonationReviewResponse {
   donation: Donation;
 }
 
-export interface ResendCertificateResponse {
+export interface ResendReceiptResponse {
   success: boolean;
   message: string;
   emailSent: boolean;

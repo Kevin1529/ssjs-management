@@ -94,7 +94,7 @@ export function donationSubmittedDonorEmail(donation: IDonation): Template {
        <p>We have received your donation request. Your Donation Reference Number is <strong>${no}</strong>.</p>
        ${summaryTable(donation)}
        <p>UTR / Transaction number: <strong>${escapeHtml(donation.utrNumber)}</strong></p>
-       <p>After verification and approval, the donation certificate (PDF) will be sent to this email address within 48 hours.</p>
+       <p>After verification and approval, the donation receipt (PDF) will be sent to this email address within 48 hours.</p>
        <p style="font-size:13px;">Need help? Quote your reference number.<br>${support.html}</p>`,
     ),
     text: `Dear ${donation.donor.fullName},
@@ -105,7 +105,7 @@ ${summaryText(donation)}
 
 UTR / Transaction number: ${donation.utrNumber}
 
-After verification and approval, the donation certificate (PDF) will be sent to this email address within 48 hours.
+After verification and approval, the donation receipt (PDF) will be sent to this email address within 48 hours.
 
 Need help? Quote your reference number.
 ${support.text}`,
@@ -147,12 +147,12 @@ ${link ? `\nReview: ${link}` : ""}`,
   };
 }
 
-/** Template 2: approval, with the certificate attached by the caller. */
+/** Template 2: approval, with the receipt attached by the caller. */
 export function donationApprovedEmail(donation: IDonation): Template {
   const support = supportLines();
 
   return {
-    subject: `Your donation certificate - ${donation.donationNo}`,
+    subject: `Your donation receipt - ${donation.donationNo}`,
     html: layout(
       "Your donation has been approved",
       `<p>Dear ${escapeHtml(donation.donor.fullName)},</p>
@@ -160,7 +160,7 @@ export function donationApprovedEmail(donation: IDonation): Template {
        <p>Donation Reference Number: <strong>${escapeHtml(donation.donationNo)}</strong><br>
           Approved on: ${escapeHtml(formatDate(donation.approvedAt))}</p>
        ${summaryTable(donation)}
-       <p>Your donation certificate is attached to this email as a PDF.</p>
+       <p>Your donation receipt is attached to this email as a PDF.</p>
        <p style="font-size:13px;">${support.html}</p>`,
     ),
     text: `Dear ${donation.donor.fullName},
@@ -172,7 +172,7 @@ Approved on: ${formatDate(donation.approvedAt)}
 
 ${summaryText(donation)}
 
-Your donation certificate is attached to this email as a PDF.
+Your donation receipt is attached to this email as a PDF.
 
 ${support.text}`,
   };

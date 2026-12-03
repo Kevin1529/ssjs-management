@@ -128,7 +128,7 @@ export async function apiRequest<T>(
   return silent ? run() : trackRequest(run);
 }
 
-/** Fetches a protected file (receipt, certificate) as a Blob using the session cookie. */
+/** Fetches a protected file (payment proof, donation receipt) as a Blob using the session cookie. */
 export async function apiRequestBlob(path: string): Promise<Blob> {
   const endpoint = path.replace(/^\/+/, "");
 

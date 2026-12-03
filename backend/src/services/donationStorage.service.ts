@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import {
-  DONATION_CERTIFICATE_DIR,
+  DONATION_GENERATED_RECEIPT_DIR,
   DONATION_RECEIPT_DIR,
   PRIVATE_STORAGE_DIR,
 } from "../config/paths";
@@ -10,12 +10,12 @@ import { AppError } from "../utils/AppError";
 import { detectMimeType, readFileHeader, removeFileQuietly } from "../utils/fileSignature";
 
 const RECEIPT_FOLDER = path.basename(DONATION_RECEIPT_DIR);
-const CERTIFICATE_FOLDER = path.basename(DONATION_CERTIFICATE_DIR);
+const GENERATED_RECEIPT_FOLDER = path.basename(DONATION_GENERATED_RECEIPT_DIR);
 
 /** Relative path stored in the database for a receipt. */
 export const receiptRelativePath = (receiptId: string) => `${RECEIPT_FOLDER}/${receiptId}`;
-export const certificateRelativePath = (donationNo: string) =>
-  `${CERTIFICATE_FOLDER}/${donationNo}.pdf`;
+export const generatedReceiptRelativePath = (donationNo: string) =>
+  `${GENERATED_RECEIPT_FOLDER}/${donationNo}.pdf`;
 
 /**
  * Resolves a stored relative path to an absolute one and refuses anything that

@@ -12,12 +12,12 @@ import {
 } from "../controllers/admin.controller";
 import {
   adminApproveDonation,
-  adminDownloadCertificate,
+  adminDownloadDonationReceipt,
   adminDownloadReceipt,
   adminGetDonation,
   adminListDonations,
   adminRejectDonation,
-  adminResendCertificate,
+  adminResendDonationReceipt,
 } from "../controllers/donation.controller";
 import { uploadProfileFile } from "../controllers/user.controller";
 import { adminAuth } from "../middleware/admin.middleware";
@@ -49,9 +49,9 @@ router.get("/dashboard/stats", getDashboardStats);
 router.get("/donations", adminListDonations);
 router.get("/donations/:id", adminGetDonation);
 router.get("/donations/:id/receipt", adminDownloadReceipt);
-router.get("/donations/:id/certificate", adminDownloadCertificate);
+router.get("/donations/:id/donation-receipt", adminDownloadDonationReceipt);
 router.patch("/donations/:id/approve", adminApproveDonation);
 router.patch("/donations/:id/reject", adminRejectDonation);
-router.post("/donations/:id/resend-certificate", adminResendCertificate);
+router.post("/donations/:id/resend-receipt", adminResendDonationReceipt);
 
 export default router;

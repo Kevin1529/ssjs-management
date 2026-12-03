@@ -13,7 +13,7 @@ interface Props {
   onError: (message: string) => void;
 }
 
-/** Opens a private file (receipt or certificate) using the admin session. */
+/** Opens a private file (payment proof or donation receipt) using the admin session. */
 export default function DonationFileButton({ label, fileName, load, onError }: Props) {
   const [loading, setLoading] = useState(false);
 

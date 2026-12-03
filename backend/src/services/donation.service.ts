@@ -1,7 +1,8 @@
 import { randomUUID } from "crypto";
 import fs from "fs";
+import path from "path";
 import { env } from "../config/env";
-import { DONATION_CERTIFICATE_DIR } from "../config/paths";
+import { DONATION_GENERATED_RECEIPT_DIR } from "../config/paths";
 import {
   AUDIT_ACTIONS,
   DONATION_CATEGORIES,
@@ -19,7 +20,7 @@ import type {
   DonationListFilters,
 } from "../validators/donation.validator";
 import { recordAudit } from "./audit.service";
-import { generateCertificate } from "./certificate.service";
+import { generateDonationReceipt } from "./donationReceipt.service";
 import {
   donationApprovedEmail,
   donationRejectedEmail,
@@ -27,7 +28,7 @@ import {
   donationSubmittedDonorEmail,
 } from "./donationEmail.templates";
 import {
-  certificateRelativePath,
+  generatedReceiptRelativePath,
   fileExists,
   inspectStoredReceipt,
   receiptRelativePath,
@@ -48,9 +49,35 @@ export function isPaymentConfigured(): boolean {
   return Boolean(bank.accountName && bank.bankName && bank.accountNumber && bank.ifsc);
 }
 
-/** Everything the donation form needs; contains no secrets. */
-export function getDonationConfig() {
+const QR_EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp"];
+
+/** Absolute path of the configured QR image, or null when unset, unreadable or not an image. */
+export function resolveQrImageFile(): string | null {
+  const configured = env.donation.bank.qrImagePath;
+  if (!configured) return null;
+
+  const absolute = path.resolve(configured);
+  if (!QR_EXTENSIONS.includes(path.extname(absolute).toLowerCase())) return null;
+
+  try {
+    return fs.statSync(absolute).isFile() ? absolute : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Everything the donation form needs; contains no secrets.
+ * `apiBaseUrl` is this API's public origin, used to build the QR image link.
+ */
+export function getDonationConfig(apiBaseUrl: string) {
   const { bank } = env.donation;
+
+  // Priority: QR image file on this server > external image URL > (frontend draws from upiId).
+  const qrFile = resolveQrImageFile();
+  const qrImageUrl = qrFile
+    ? `${apiBaseUrl}/api/donations/payment-qr?v=${Math.floor(fs.statSync(qrFile).mtimeMs)}`
+    : bank.qrImageUrl || null;
 
   return {
     minAmount: DONATION_LIMITS.minAmount,
@@ -63,7 +90,7 @@ export function getDonationConfig() {
       accountNumber: bank.accountNumber,
       ifsc: bank.ifsc,
       upiId: bank.upiId || null,
-      qrImageUrl: bank.qrImageUrl || null,
+      qrImageUrl,
     },
     organisation: {
       name: env.donation.orgName,
@@ -219,7 +246,7 @@ export async function listDonations(
 
   const [donations, totalCount] = await Promise.all([
     Donation.find(filter)
-      .select("-__v -receiptFilePath -certificateFilePath")
+      .select("-__v -receiptFilePath -donationReceiptFilePath")
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit)
@@ -232,7 +259,7 @@ export async function listDonations(
 
 export async function getDonationById(id: string) {
   const donation = await Donation.findById(id)
-    .select("-__v -receiptFilePath -certificateFilePath")
+    .select("-__v -receiptFilePath -donationReceiptFilePath")
     .lean();
   if (!donation) throw AppError.notFound("Donation not found");
   return donation;
@@ -278,14 +305,14 @@ export async function approveDonation(
   if (donation.status !== "PENDING") throw AppError.badRequest("Only pending donations can be approved");
 
   const approvedAt = new Date();
-  const finalRelative = certificateRelativePath(donation.donationNo);
+  const finalRelative = generatedReceiptRelativePath(donation.donationNo);
   const finalPath = resolvePrivatePath(finalRelative);
   // Written under a unique temporary name so two concurrent approvals never clobber each other.
-  const tempPath = `${DONATION_CERTIFICATE_DIR}/${donation.donationNo}.${randomUUID()}.tmp`;
+  const tempPath = `${DONATION_GENERATED_RECEIPT_DIR}/${donation.donationNo}.${randomUUID()}.tmp`;
 
-  await generateCertificate(donation, approvedAt, tempPath).catch(async (error) => {
+  await generateDonationReceipt(donation, approvedAt, tempPath).catch(async (error) => {
     await removeFileQuietly(tempPath);
-    throw new AppError(500, "Failed to generate the donation certificate", undefined, error);
+    throw new AppError(500, "Failed to generate the donation receipt", undefined, error);
   });
 
   // Conditional update: only one request can move a donation out of PENDING.
@@ -296,7 +323,7 @@ export async function approveDonation(
         status: "APPROVED",
         approvedAt,
         approvedBy: adminId,
-        certificateFilePath: finalRelative,
+        donationReceiptFilePath: finalRelative,
       },
       $unset: { rejectionReason: 1, rejectedAt: 1, rejectedBy: 1, lastEmailError: 1 },
     },
@@ -320,21 +347,21 @@ export async function approveDonation(
     metadata: { donationNo: approved.donationNo, totalAmount: approved.totalAmount },
   });
 
-  const emailSent = await emailCertificate(approved);
+  const emailSent = await emailDonationReceipt(approved);
   return { donation: approved, emailSent };
 }
 
-/** Sends the certificate and records the outcome on the donation. */
-async function emailCertificate(donation: IDonation): Promise<boolean> {
+/** Sends the receipt and records the outcome on the donation. */
+async function emailDonationReceipt(donation: IDonation): Promise<boolean> {
   try {
-    const absolutePath = await ensureCertificateFile(donation);
+    const absolutePath = await ensureDonationReceiptFile(donation);
 
     await sendMail({
       to: donation.donor.email,
       ...donationApprovedEmail(donation),
       attachments: [
         {
-          filename: `Donation-Certificate-${donation.donationNo}.pdf`,
+          filename: `Donation-Receipt-${donation.donationNo}.pdf`,
           path: absolutePath,
           contentType: "application/pdf",
         },
@@ -343,11 +370,11 @@ async function emailCertificate(donation: IDonation): Promise<boolean> {
 
     await Donation.updateOne(
       { _id: donation._id },
-      { $set: { certificateEmailedAt: new Date() }, $unset: { lastEmailError: 1 } },
+      { $set: { donationReceiptEmailedAt: new Date() }, $unset: { lastEmailError: 1 } },
     );
     return true;
   } catch (error) {
-    console.error(`Donation ${donation.donationNo}: certificate email failed:`, error);
+    console.error(`Donation ${donation.donationNo}: receipt email failed:`, error);
     await Donation.updateOne(
       { _id: donation._id },
       { $set: { lastEmailError: error instanceof Error ? error.message.slice(0, 300) : "Email failed" } },
@@ -356,52 +383,52 @@ async function emailCertificate(donation: IDonation): Promise<boolean> {
   }
 }
 
-/** Returns the certificate's absolute path, regenerating it if the file went missing. */
-async function ensureCertificateFile(donation: IDonation): Promise<string> {
+/** Returns the receipt PDF's absolute path, regenerating it if the file went missing. */
+async function ensureDonationReceiptFile(donation: IDonation): Promise<string> {
   if (donation.status !== "APPROVED" || !donation.approvedAt) {
-    throw AppError.badRequest("A certificate exists only for approved donations");
+    throw AppError.badRequest("A donation receipt exists only for approved donations");
   }
 
-  const relative = donation.certificateFilePath ?? certificateRelativePath(donation.donationNo);
+  const relative = donation.donationReceiptFilePath ?? generatedReceiptRelativePath(donation.donationNo);
   const absolutePath = resolvePrivatePath(relative);
 
   if (!(await fileExists(absolutePath))) {
     const tempPath = `${absolutePath}.${randomUUID()}.tmp`;
     try {
-      await generateCertificate(donation, donation.approvedAt, tempPath);
+      await generateDonationReceipt(donation, donation.approvedAt, tempPath);
       await fs.promises.rename(tempPath, absolutePath);
     } catch (error) {
       await removeFileQuietly(tempPath);
       throw error;
     }
-    if (!donation.certificateFilePath) {
-      await Donation.updateOne({ _id: donation._id }, { $set: { certificateFilePath: relative } });
+    if (!donation.donationReceiptFilePath) {
+      await Donation.updateOne({ _id: donation._id }, { $set: { donationReceiptFilePath: relative } });
     }
   }
 
   return absolutePath;
 }
 
-export async function getCertificateFile(id: string) {
+export async function getDonationReceiptFile(id: string) {
   const donation = await requireDonation(id);
-  const absolutePath = await ensureCertificateFile(donation);
-  return { absolutePath, downloadName: `Donation-Certificate-${donation.donationNo}.pdf` };
+  const absolutePath = await ensureDonationReceiptFile(donation);
+  return { absolutePath, downloadName: `Donation-Receipt-${donation.donationNo}.pdf` };
 }
 
-export async function resendCertificate(
+export async function resendDonationReceipt(
   id: string,
   adminId: string,
   context: RequestContext,
 ): Promise<boolean> {
   const donation = await requireDonation(id);
   if (donation.status !== "APPROVED") {
-    throw AppError.badRequest("Only approved donations have a certificate to send");
+    throw AppError.badRequest("Only approved donations have a receipt to send");
   }
 
-  const emailSent = await emailCertificate(donation);
+  const emailSent = await emailDonationReceipt(donation);
 
   await recordAudit({
-    action: AUDIT_ACTIONS.certificateResent,
+    action: AUDIT_ACTIONS.receiptResent,
     entityType: "Donation",
     entityId: donation.id,
     actorType: "ADMIN",

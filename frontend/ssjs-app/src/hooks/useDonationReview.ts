@@ -42,7 +42,7 @@ export function useDonationReview({ onChanged, onNotice }: Options) {
     async (donation: Donation) => {
       const confirmed = window.confirm(
         `Approve ${donation.donationNo} (${formatRupees(donation.totalAmount)}) from ${donation.donor.fullName}?\n\n` +
-          `Confirm UTR ${donation.utrNumber} appears in the bank statement. A certificate will be generated and emailed.`,
+          `Confirm UTR ${donation.utrNumber} appears in the bank statement. A receipt will be generated and emailed.`,
       );
       if (!confirmed) return false;
 
@@ -77,10 +77,10 @@ export function useDonationReview({ onChanged, onNotice }: Options) {
       run(
         donation._id,
         async () => {
-          const response = await donationService.resendCertificate(donation._id);
+          const response = await donationService.resendReceipt(donation._id);
           return { tone: "success", text: response.message };
         },
-        "Unable to resend the certificate.",
+        "Unable to resend the receipt.",
       ),
     [run],
   );

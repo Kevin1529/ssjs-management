@@ -12,6 +12,7 @@ import { useLogout } from "@/hooks/useLogout";
 import { ADMIN_LOGIN_PATH } from "@/lib/auth-routes";
 import AccountMenu from "./AccountMenu";
 import AdminHeader from "./AdminHeader";
+import AdminSidebar from "./AdminSidebar";
 import LogoutButton from "./LogoutButton";
 import MobileMenu from "./MobileMenu";
 
@@ -31,19 +32,27 @@ export default function SiteHeader() {
   if (pathname.startsWith("/admin")) {
     if (pathname === ADMIN_LOGIN_PATH) return null;
 
+    const activePage = pathname.startsWith("/admin/users")
+      ? "users"
+      : pathname.startsWith("/admin/donations")
+        ? "donations"
+        : "dashboard";
+
     return (
-      <AdminHeader
-        activePage={
-          pathname.startsWith("/admin/users")
-            ? "users"
-            : pathname.startsWith("/admin/donations")
-              ? "donations"
-              : "dashboard"
-        }
-        onLogout={logout}
-        loggingOut={loggingOut}
-        logoutError={logoutError}
-      />
+      <>
+        <AdminSidebar
+          activePage={activePage}
+          onLogout={logout}
+          loggingOut={loggingOut}
+          logoutError={logoutError}
+        />
+        <AdminHeader
+          activePage={activePage}
+          onLogout={logout}
+          loggingOut={loggingOut}
+          logoutError={logoutError}
+        />
+      </>
     );
   }
 
