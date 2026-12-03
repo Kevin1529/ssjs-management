@@ -60,14 +60,15 @@ export function parseDonationCategories(value: unknown): DonationLineInput[] {
   const seen = new Set<string>();
 
   return value.map((row) => {
-    const code = isRecord(row) ? text(row.code) : "";
+    const data = isRecord(row) ? row : {};
+    const code = text(data.code);
     const category = DONATION_CATEGORIES.find((item) => item.code === code);
     if (!category) throw AppError.badRequest("Invalid donation category");
 
     if (seen.has(code)) throw AppError.badRequest(`${category.label} was selected more than once`);
     seen.add(code);
 
-    const amount = parseWholeRupees(isRecord(row) ? row.amount : undefined);
+    const amount = parseWholeRupees(data.amount);
     if (amount === null) {
       throw AppError.badRequest(`Enter a valid whole-rupee amount for ${category.label}`);
     }
@@ -80,7 +81,25 @@ export function parseDonationCategories(value: unknown): DonationLineInput[] {
       throw AppError.badRequest(`Amount for ${category.label} is too large`);
     }
 
-    return { code, label: category.label, amount };
+    const otherDescription = text(data.otherDescription).replace(/\s+/g, " ");
+    if (category.requiresDescription) {
+      if (!otherDescription) {
+        throw AppError.badRequest(`Describe your donation for ${category.label}`);
+      }
+      if (otherDescription.length > DONATION_LIMITS.otherDescriptionMaxLength) {
+        throw AppError.badRequest(
+          `Description for ${category.label} must be ${DONATION_LIMITS.otherDescriptionMaxLength} characters or fewer`,
+        );
+      }
+    }
+
+    return {
+      code,
+      label: category.requiresDescription
+        ? `${category.label}: ${otherDescription}`
+        : category.label,
+      amount,
+    };
   });
 }
 

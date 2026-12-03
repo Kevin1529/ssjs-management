@@ -1,7 +1,9 @@
 import { cn } from "@/lib/cn";
+import TextField from "@/components/form/TextField";
 import { amountErrorKey, type DonationFormErrors, type DonationFormValues } from "@/lib/donation-form";
 import { formatRupees } from "@/lib/format";
 import type { DonationConfig } from "@/types/donation";
+import { Field } from "./FieldError";
 
 interface Props {
   config: DonationConfig;
@@ -11,6 +13,7 @@ interface Props {
   total: number;
   onToggle: (code: string) => void;
   onAmountChange: (code: string, value: string) => void;
+  onOtherDescriptionChange: (value: string) => void;
 }
 
 export default function DonationCategoriesSection({
@@ -21,6 +24,7 @@ export default function DonationCategoriesSection({
   total,
   onToggle,
   onAmountChange,
+  onOtherDescriptionChange,
 }: Props) {
   return (
     <div>
@@ -37,6 +41,12 @@ export default function DonationCategoriesSection({
           const error =
             checked && (showErrors || amountText !== "")
               ? errors[amountErrorKey(category.code)]
+              : undefined;
+          const otherDescriptionError =
+            checked &&
+            category.requiresDescription &&
+            (showErrors || values.otherDescription !== "")
+              ? errors.otherDescription
               : undefined;
 
           return (
@@ -83,6 +93,19 @@ export default function DonationCategoriesSection({
                   </div>
                 </div>
               </div>
+
+              {checked && category.requiresDescription && (
+                <Field error={otherDescriptionError} className="mt-4">
+                  <TextField
+                    label="What would you like to support? *"
+                    value={values.otherDescription}
+                    maxLength={config.otherDescriptionMaxLength}
+                    onChange={(event) => onOtherDescriptionChange(event.target.value)}
+                    aria-invalid={Boolean(otherDescriptionError)}
+                    required
+                  />
+                </Field>
+              )}
 
               {error && (
                 <p role="alert" className="mt-2 text-xs text-red-600 sm:text-right">

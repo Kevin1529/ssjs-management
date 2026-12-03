@@ -15,9 +15,10 @@ export const DONATION_STATUS_LABEL: Record<DonationStatus, string> = {
  * so renaming never rewrites history.
  */
 export const DONATION_CATEGORIES = [
-  { code: "EDUCATION", label: "Education Fund" },
-  { code: "MEDICAL", label: "Medical Support" },
-  { code: "COMMUNITY", label: "Community Development" },
+  { code: "EDUCATION", label: "Education Fund", requiresDescription: false },
+  { code: "MEDICAL", label: "Medical Support", requiresDescription: false },
+  { code: "COMMUNITY", label: "Community Development", requiresDescription: false },
+  { code: "OTHER", label: "Other", requiresDescription: true },
 ] as const;
 
 export type DonationCategoryCode = (typeof DONATION_CATEGORIES)[number]["code"];
@@ -30,6 +31,7 @@ export const DONATION_LIMITS = {
   fullName: { min: 2, max: 100 },
   email: 254,
   address: { min: 10, max: 300 },
+  otherDescriptionMaxLength: 100,
   utr: { min: 6, max: 35 },
 } as const;
 

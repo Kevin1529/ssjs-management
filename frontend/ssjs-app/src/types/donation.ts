@@ -4,6 +4,7 @@ export type DonationStatusFilter = "ALL" | DonationStatus;
 export interface DonationCategoryOption {
   code: string;
   label: string;
+  requiresDescription: boolean;
 }
 
 export interface DonationPaymentInfo {
@@ -18,6 +19,7 @@ export interface DonationPaymentInfo {
 export interface DonationConfig {
   minAmount: number;
   maxAmount: number;
+  otherDescriptionMaxLength: number;
   categories: DonationCategoryOption[];
   paymentConfigured: boolean;
   payment: DonationPaymentInfo;
@@ -49,7 +51,7 @@ export interface CreateDonationPayload {
   email: string;
   mobileNumber: string;
   address: string;
-  categories: Array<{ code: string; amount: number }>;
+  categories: Array<{ code: string; amount: number; otherDescription?: string }>;
   utrNumber: string;
   receiptId: string;
 }

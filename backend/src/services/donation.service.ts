@@ -82,7 +82,12 @@ export function getDonationConfig(apiBaseUrl: string) {
   return {
     minAmount: DONATION_LIMITS.minAmount,
     maxAmount: DONATION_LIMITS.maxAmount,
-    categories: DONATION_CATEGORIES.map(({ code, label }) => ({ code, label })),
+    otherDescriptionMaxLength: DONATION_LIMITS.otherDescriptionMaxLength,
+    categories: DONATION_CATEGORIES.map(({ code, label, requiresDescription }) => ({
+      code,
+      label,
+      requiresDescription,
+    })),
     paymentConfigured: isPaymentConfigured(),
     payment: {
       accountName: bank.accountName,
