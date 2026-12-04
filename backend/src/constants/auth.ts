@@ -2,8 +2,13 @@ export const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 export const FIFTEEN_MINUTES_MS = 15 * 60 * 1000;
 export const ONE_HOUR_MS = 60 * 60 * 1000;
 
-/** Must match the cookie lifetime in utils/cookies.ts. */
-export const TOKEN_EXPIRY = "1d" as const;
+/**
+ * Login sessions last one hour. The frontend warns before the end and can extend the
+ * session; see services/session.service.ts. Both values can be overridden with env vars.
+ */
+export const DEFAULT_SESSION_TTL_SECONDS = 60 * 60;
+/** A session can be extended, but never past this long after the original login. */
+export const DEFAULT_SESSION_MAX_HOURS = 8;
 
 export const COOKIE_NAMES = {
   user: "userToken",

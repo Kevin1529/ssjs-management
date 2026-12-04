@@ -1,3 +1,4 @@
+import { refreshAdminSession } from "../controllers/session.controller";
 import { Router } from "express";
 import {
   adminLogin,
@@ -25,7 +26,11 @@ import {
 } from "../controllers/donation.controller";
 import { uploadProfileFile } from "../controllers/user.controller";
 import { adminAuth } from "../middleware/admin.middleware";
-import { adminLoginRateLimit, uploadRateLimit } from "../middleware/rateLimit.middleware";
+import {
+  adminLoginRateLimit,
+  sessionRefreshRateLimit,
+  uploadRateLimit,
+} from "../middleware/rateLimit.middleware";
 import { uploadSingleFile } from "../middleware/upload.middleware";
 
 const router = Router();
@@ -36,6 +41,9 @@ router.post("/logout", adminLogout);
 
 // Protected
 router.use(adminAuth);
+
+// "Stay signed in" (session timeout modal).
+router.post("/session/refresh", sessionRefreshRateLimit, refreshAdminSession);
 
 router.get("/pending-users", getPendingUsers);
 router.get("/users/:id", getUserDetails);

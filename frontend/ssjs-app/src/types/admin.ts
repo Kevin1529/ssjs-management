@@ -5,6 +5,11 @@ export interface AddMemberPayload extends ProfilePayload {
   mobileNumber: string;
 }
 
+/** Returned by login: how long the new session lasts. */
+export interface LoginResponse extends ApiMessage {
+  session?: import("@/lib/session-store").SessionGrant;
+}
+
 export interface ApiMessage {
   success: boolean;
   message: string;

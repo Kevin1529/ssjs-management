@@ -9,11 +9,12 @@ const baseCookieOptions = {
   path: "/",
 } as const satisfies CookieOptions;
 
-export const authCookieOptions: CookieOptions = {
+/** The auth cookie lives exactly as long as the token inside it. */
+export const authCookieOptionsFor = (lifetimeSeconds: number): CookieOptions => ({
   ...baseCookieOptions,
   httpOnly: true,
-  maxAge: ONE_DAY_MS,
-};
+  maxAge: lifetimeSeconds * 1000,
+});
 
 // The frontend must read this cookie to echo it in the X-CSRF-Token header.
 export const csrfCookieOptions: CookieOptions = {

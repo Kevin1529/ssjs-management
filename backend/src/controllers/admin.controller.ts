@@ -1,6 +1,8 @@
 import type { Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import { COOKIE_NAMES } from "../constants/auth";
+import { env } from "../config/env";
+import { sessionGrant } from "../services/session.service";
 import Admin from "../models/Admin";
 import User from "../models/User";
 import { generateMembershipId } from "../services/membership.service";
@@ -36,9 +38,14 @@ export const adminLogin = asyncHandler(async (req: Request, res: Response) => {
     throw AppError.unauthorized("Invalid credentials");
   }
 
-  setAuthCookie(res, COOKIE_NAMES.admin, signAdminToken(admin._id.toString()));
+  const issued = signAdminToken(admin._id.toString());
+  setAuthCookie(res, COOKIE_NAMES.admin, issued);
 
-  res.status(200).json({ success: true, message: "Admin login successful" });
+  res.status(200).json({
+    success: true,
+    message: "Admin login successful",
+    session: sessionGrant(issued.expiresAt, issued.authAt, env.session.maxAgeSeconds),
+  });
 }, "Admin login failed");
 
 export const getPendingUsers = asyncHandler(async (_req: Request, res: Response) => {

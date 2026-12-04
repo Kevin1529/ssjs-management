@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import GlobalApiLoader from "@/components/layout/GlobalApiLoader";
+import SessionTimeout from "@/components/layout/SessionTimeout";
 import SiteHeader from "@/components/layout/SiteHeader";
 import "./globals.css";
 import LoadingScreen from "@/components/ui/LoadingScreen";
@@ -22,6 +23,7 @@ export default function RootLayout({
           <SiteHeader />
         </Suspense>
         <GlobalApiLoader />
+        <SessionTimeout />
         {children}
       </body>
     </html>

@@ -2,7 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import { COOKIE_NAMES } from "../constants/auth";
 import type { AuthRequest } from "../types/requests";
 import { AppError } from "../utils/AppError";
-import { verifyToken } from "../utils/jwt";
+import { getAuthAt, verifyToken } from "../utils/jwt";
 
 /** Requires a valid user session cookie and sets `req.userId`. */
 const authMiddleware = (req: Request, _res: Response, next: NextFunction) => {
@@ -13,8 +13,10 @@ const authMiddleware = (req: Request, _res: Response, next: NextFunction) => {
   }
 
   let userId: unknown;
+  let payload;
   try {
-    userId = verifyToken(token).userId;
+    payload = verifyToken(token);
+    userId = payload.userId;
   } catch {
     return next(AppError.unauthorized("Invalid or expired session. Please login again."));
   }
@@ -24,6 +26,8 @@ const authMiddleware = (req: Request, _res: Response, next: NextFunction) => {
   }
 
   (req as AuthRequest).userId = userId;
+  (req as AuthRequest).sessionExpiresAt = payload.exp;
+  (req as AuthRequest).sessionAuthAt = getAuthAt(payload);
   next();
 };
 

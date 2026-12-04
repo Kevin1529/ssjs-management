@@ -3,6 +3,18 @@ import { trackRequest } from "@/lib/api-loading";
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 const SAFE_METHODS = ["GET", "HEAD", "OPTIONS"];
 
+/** Fired when a signed-in request is rejected with 401, so the session-timeout modal can react. */
+export const UNAUTHORIZED_EVENT = "api-unauthorized";
+
+// A 401 from these means "wrong credentials", not "your session ended".
+const LOGIN_PATHS = ["admin/login", "auth/send-otp", "auth/verify-otp"];
+
+function notifyUnauthorized(endpoint: string, response: Response) {
+  if (response.status !== 401 || typeof window === "undefined") return;
+  if (LOGIN_PATHS.some((path) => endpoint.startsWith(path))) return;
+  window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+}
+
 let csrfTokenCache: string | null = null;
 let csrfTokenRequest: Promise<string> | null = null;
 
@@ -74,12 +86,14 @@ interface ApiRequestConfig {
    * own loading state (e.g. inside a modal, where the overlay would cover it).
    */
   silent?: boolean;
+  /** Do not treat a 401 as "session ended" (used by the session probe itself). */
+  skipAuthEvent?: boolean;
 }
 
 export async function apiRequest<T>(
   path: string,
   options: RequestInit = {},
-  { silent = false }: ApiRequestConfig = {},
+  { silent = false, skipAuthEvent = false }: ApiRequestConfig = {},
 ): Promise<T> {
   const baseUrl = getBaseUrl();
   const endpoint = path.replace(/^\/+/, "");
@@ -120,7 +134,10 @@ export async function apiRequest<T>(
     }
 
     const data: unknown = await response.json();
-    if (!response.ok) throw new Error(getResponseMessage(data, response.status));
+    if (!response.ok) {
+      if (!skipAuthEvent) notifyUnauthorized(endpoint, response);
+      throw new Error(getResponseMessage(data, response.status));
+    }
 
     return data as T;
   };
@@ -140,6 +157,7 @@ export async function apiRequestBlob(path: string): Promise<Blob> {
     });
 
     if (!response.ok) {
+      notifyUnauthorized(endpoint, response);
       const data: unknown = isJson(response) ? await response.json() : null;
       throw new Error(getResponseMessage(data, response.status));
     }

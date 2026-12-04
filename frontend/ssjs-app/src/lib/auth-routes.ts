@@ -1,7 +1,7 @@
 import type { ActiveRole } from "@/lib/active-role";
 
 export const ADMIN_LOGIN_PATH = "/admin/login";
-export const USER_LOGIN_PATH = "/";
+export const USER_LOGIN_PATH = "/login";
 
 /** Which role a pathname belongs to, or null for public pages. */
 export function getRoleForPath(pathname: string): ActiveRole | null {

@@ -1,5 +1,6 @@
 import { apiRequest } from "@/lib/api";
-import type { ApiMessage } from "@/types/admin";
+import { clearSession, saveSession } from "@/lib/session-store";
+import type { ApiMessage, LoginResponse } from "@/types/admin";
 
 export const authService = {
   sendOtp(mobileNumber: string) {
@@ -9,14 +10,18 @@ export const authService = {
     });
   },
 
-  verifyOtp(mobileNumber: string, otp: string) {
-    return apiRequest<ApiMessage>("/auth/verify-otp", {
+  async verifyOtp(mobileNumber: string, otp: string) {
+    const response = await apiRequest<LoginResponse>("/auth/verify-otp", {
       method: "POST",
       body: JSON.stringify({ mobileNumber, otp }),
     });
+    saveSession("user", response.session);
+    return response;
   },
 
-  logout() {
-    return apiRequest<ApiMessage>("/auth/logout", { method: "POST" });
+  async logout() {
+    const response = await apiRequest<ApiMessage>("/auth/logout", { method: "POST" });
+    clearSession("user");
+    return response;
   },
 };
