@@ -1,4 +1,7 @@
 import { trackRequest } from "@/lib/api-loading";
+import { setActiveRole } from "@/lib/active-role";
+import { ADMIN_LOGIN_PATH, USER_LOGIN_PATH } from "@/lib/auth-routes";
+import { clearSession } from "@/lib/session-store";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 const SAFE_METHODS = ["GET", "HEAD", "OPTIONS"];
@@ -13,6 +16,21 @@ function notifyUnauthorized(endpoint: string, response: Response) {
   if (response.status !== 401 || typeof window === "undefined") return;
   if (LOGIN_PATHS.some((path) => endpoint.startsWith(path))) return;
   window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+
+  if (endpoint.startsWith("admin/")) {
+    clearSession("admin");
+    setActiveRole(null);
+    if (window.location.pathname !== ADMIN_LOGIN_PATH) {
+      window.location.replace(ADMIN_LOGIN_PATH);
+    }
+  }
+  if (endpoint.startsWith("users/")) {
+    clearSession("user");
+    setActiveRole(null);
+    if (window.location.pathname !== USER_LOGIN_PATH) {
+      window.location.replace(USER_LOGIN_PATH);
+    }
+  }
 }
 
 let csrfTokenCache: string | null = null;

@@ -23,7 +23,9 @@ export default function RootLayout({
           <SiteHeader />
         </Suspense>
         <GlobalApiLoader />
-        <SessionTimeout />
+        <Suspense fallback={<LoadingScreen />}>
+          <SessionTimeout />
+        </Suspense>
         {children}
       </body>
     </html>
