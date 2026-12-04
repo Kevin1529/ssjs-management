@@ -11,7 +11,7 @@ export default function MobileNumberField({
       autoComplete="tel"
       placeholder="+91 9876543210"
       hint="Include your country code, for example +91 for India."
-      inputClassName="h-14 text-base"
+      inputClassName="h-11 text-base"
       {...props}
     />
   );

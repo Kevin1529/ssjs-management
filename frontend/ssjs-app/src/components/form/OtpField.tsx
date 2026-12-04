@@ -16,7 +16,7 @@ export default function OtpField({ value, onChange }: OtpFieldProps) {
       value={value}
       onChange={(event) => onChange(sanitizeOtp(event.target.value))}
       placeholder="• • • • • •"
-      inputClassName="h-16 text-center text-2xl font-semibold tracking-[0.5em] placeholder:text-gray-300"
+      inputClassName="h-11 text-center text-2xl font-semibold tracking-[0.5em] placeholder:text-gray-300"
     />
   );
 }

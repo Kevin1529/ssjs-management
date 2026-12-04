@@ -58,7 +58,6 @@ export default function PaymentDetailsSection({ config, total }: Props) {
       </Alert>
     );
   }
-  console.log("Payment details:", payment);
   const upiLink = payment.upiId
     ? buildUpiLink(payment.upiId, payment.accountName, total, "Donation")
     : null;

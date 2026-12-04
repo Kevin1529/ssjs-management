@@ -1,4 +1,5 @@
 import { randomUUID } from "crypto";
+import fs from "fs";
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 import multer from "multer";
 import { ensureUploadDir, UPLOAD_DIR } from "../config/paths";
@@ -14,7 +15,12 @@ import { AppError } from "../utils/AppError";
 ensureUploadDir();
 
 const storage = multer.diskStorage({
-  destination: (_req, _file, callback) => callback(null, UPLOAD_DIR),
+  destination: (_req, _file, callback) => {
+    fs.mkdir(UPLOAD_DIR, { recursive: true }, (error) => {
+      if (error) return callback(error, UPLOAD_DIR);
+      callback(null, UPLOAD_DIR);
+    });
+  },
   filename: (_req, file, callback) =>
     callback(null, `${randomUUID()}${EXTENSION_BY_MIME_TYPE[file.mimetype] || ""}`),
 });
