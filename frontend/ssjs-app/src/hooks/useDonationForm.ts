@@ -46,8 +46,6 @@ export function useDonationForm() {
 
   useEffect(() => {
     let active = true;
-    setConfigLoading(true);
-    setConfigError("");
 
     donationService
       .getConfig()
@@ -160,7 +158,11 @@ export function useDonationForm() {
     config,
     configError,
     configLoading,
-    reloadConfig: () => setConfigReload((key) => key + 1),
+    reloadConfig: () => {
+      setConfigLoading(true);
+      setConfigError("");
+      setConfigReload((key) => key + 1);
+    },
     values,
     errors,
     showErrors,

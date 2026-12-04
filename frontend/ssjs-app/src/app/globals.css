@@ -40,7 +40,7 @@ button:disabled { cursor: not-allowed; }
 
 @layer components {
   .input {
-    @apply min-h-12 w-full rounded-xl border border-line bg-surface-muted px-4 py-3 text-sm text-ink-strong outline-none transition placeholder:text-gray-400 focus:border-brand-accent focus:ring-4 focus:ring-brand-accent/10;
+    @apply min-h-10 w-full rounded-xl border border-line bg-surface-muted px-4 py-2 text-sm text-ink-strong outline-none transition placeholder:text-gray-400 focus:border-brand-accent focus:ring-4 focus:ring-brand-accent/10;
   }
 }
 
@@ -104,4 +104,63 @@ button:disabled { cursor: not-allowed; }
 @media (min-width: 768px) {
   .admin-sidebar { display: flex; }
   .admin-content { padding-left: 16rem; }
+}
+
+/* Profile photo viewer (plain CSS so it never depends on regenerated Tailwind output). */
+.photo-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(10, 14, 40, 0.8);
+  animation: photo-fade 0.15s ease-out;
+}
+.photo-frame {
+  position: relative;
+  display: flex;
+  width: min(92vw, 720px);
+  height: min(90vh, 720px);
+  flex: none;
+}
+.photo-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+.photo-close {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  display: flex;
+  height: 36px;
+  width: 36px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #fff;
+  color: #1a237e;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+.photo-trigger {
+  cursor: zoom-in;
+  border-radius: 1rem;
+}
+.photo-trigger:focus-visible {
+  outline: 3px solid #4f8cff;
+  outline-offset: 2px;
+}
+@keyframes photo-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo-overlay { animation: none; }
 }

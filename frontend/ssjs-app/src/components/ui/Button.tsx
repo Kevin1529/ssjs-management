@@ -23,8 +23,8 @@ const variants: Record<ButtonVariant, string> = {
 
 const sizes: Record<ButtonSize, string> = {
   sm: "rounded-lg px-4 py-2 text-xs",
-  md: "rounded-xl px-5 py-3 text-sm",
-  lg: "h-14 rounded-xl px-6 text-base",
+  md: "rounded-xl px-5 py-2.5 text-sm",
+  lg: "h-12 rounded-xl px-6 text-base",
 };
 
 /** Shared with `ButtonLink` so links and buttons look identical. */
