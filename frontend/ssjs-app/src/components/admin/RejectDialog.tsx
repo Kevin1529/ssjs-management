@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useId } from "react";
+import { useEffect, useId, useState } from "react";
 import { X } from "lucide-react";
 import RejectionReasonField from "@/components/form/RejectionReasonField";
 import Button from "@/components/ui/Button";
+import { validateRejectionReason } from "@/lib/validators";
 
 interface RejectDialogProps {
   applicantName?: string;
@@ -30,6 +31,13 @@ export default function RejectDialog({
   busy,
 }: RejectDialogProps) {
   const titleId = useId();
+  const [touched, setTouched] = useState(false);
+  const error = touched ? validateRejectionReason(reason) : undefined;
+
+  const confirm = () => {
+    setTouched(true);
+    if (!validateRejectionReason(reason)) onConfirm();
+  };
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -71,6 +79,8 @@ export default function RejectDialog({
           hideLabel
           value={reason}
           onChange={onReasonChange}
+          error={error}
+          onBlur={() => setTouched(true)}
           placeholder={placeholder}
           className="mt-5"
         />
@@ -79,7 +89,7 @@ export default function RejectDialog({
           <Button variant="secondary" onClick={onCancel}>
             Cancel
           </Button>
-          <Button variant="danger" disabled={!reason.trim() || busy} onClick={onConfirm}>
+          <Button variant="danger" disabled={busy} onClick={confirm}>
             Confirm rejection
           </Button>
         </div>

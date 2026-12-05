@@ -1,5 +1,5 @@
 import { useId } from "react";
-import FormField from "./FormField";
+import FormField, { describedById, INVALID_STYLE } from "./FormField";
 
 interface SelectFieldProps<T extends string> {
   label: string;
@@ -7,6 +7,8 @@ interface SelectFieldProps<T extends string> {
   options: ReadonlyArray<{ value: T; label: string }>;
   onChange: (value: T) => void;
   className?: string;
+  required?: boolean;
+  error?: string;
 }
 
 export default function SelectField<T extends string>({
@@ -15,16 +17,21 @@ export default function SelectField<T extends string>({
   options,
   onChange,
   className,
+  required,
+  error,
 }: SelectFieldProps<T>) {
   const id = useId();
 
   return (
-    <FormField label={label} htmlFor={id} className={className}>
+    <FormField label={label} htmlFor={id} className={className} required={required} error={error}>
       <select
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value as T)}
         className="input"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? describedById(id) : undefined}
+        style={error ? INVALID_STYLE : undefined}
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>

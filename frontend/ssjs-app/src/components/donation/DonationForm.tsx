@@ -73,7 +73,12 @@ export default function DonationForm({ form, onClose }: DonationFormProps) {
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
+        const formElement = event.currentTarget;
         void form.submit();
+        // Errors render on the next paint; then bring the first one into view.
+        window.setTimeout(() => {
+          formElement.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+        }, 50);
       }}
     >
       <div className={SCROLL_AREA}>

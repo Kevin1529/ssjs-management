@@ -1,7 +1,16 @@
+"use client";
+
+import { useMemo } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import OtpField from "@/components/form/OtpField";
 import Alert from "@/components/ui/Alert";
 import Button from "@/components/ui/Button";
+import { useFormValidation } from "@/hooks/useFormValidation";
+import { compact, validateOtp, type FieldErrors } from "@/lib/validators";
+
+type Values = { otp: string };
+
+const validate = ({ otp }: Values): FieldErrors<"otp"> => compact({ otp: validateOtp(otp) });
 
 interface OtpStepProps {
   otp: string;
@@ -24,15 +33,19 @@ export default function OtpStep({
   message,
   error,
 }: OtpStepProps) {
+  const values = useMemo(() => ({ otp }), [otp]);
+  const validation = useFormValidation(values, validate);
+
   return (
     <form
+      noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        onSubmit();
+        if (validation.check(event.currentTarget)) onSubmit();
       }}
       className="space-y-5"
     >
-      <OtpField value={otp} onChange={onOtpChange} />
+      <OtpField required value={otp} onChange={onOtpChange} {...validation.field("otp")} />
 
       {message && (
         <Alert tone="success" plain>

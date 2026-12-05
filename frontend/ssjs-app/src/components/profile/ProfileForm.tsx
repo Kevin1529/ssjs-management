@@ -30,8 +30,11 @@ interface ProfileFormProps {
   uploadFile?: UploadFile;
   /** Section shown above the personal information, for fields this form does not own. */
   leadingSection?: React.ReactNode;
-  /** Checks `leadingSection` fields before the profile fields; return a message to block saving. */
-  validateExtra?: () => string | null;
+  /**
+   * Validates `leadingSection` fields (and shows their errors). Return false to
+   * block saving; it receives the form so it can focus its first invalid field.
+   */
+  validateExtra?: (form: HTMLFormElement) => boolean;
 }
 
 /** Labels for the variants that render a Cancel + Save row. */
@@ -55,7 +58,8 @@ export default function ProfileForm({
   validateExtra,
 }: ProfileFormProps) {
   const profile = useProfileForm(initialValues, uploadFile);
-  const { form } = profile;
+  const { form, validation } = profile;
+  const showSummary = validation.submitted && !validation.isValid && !profile.error;
   const redirectTimer = useRef<number | undefined>(undefined);
   const action = variant === "create" ? null : ACTION_COPY[variant];
 
@@ -64,7 +68,12 @@ export default function ProfileForm({
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const saved = await profile.submit(onSubmit, validateExtra);
+    const formElement = event.currentTarget;
+    const extraValid = validateExtra ? validateExtra(formElement) : true;
+    const fieldsValid = profile.validation.check(formElement);
+    if (!extraValid || !fieldsValid) return;
+
+    const saved = await profile.submit(onSubmit);
     if (!saved) return;
 
     if (variant === "add") profile.resetFields();
@@ -78,7 +87,7 @@ export default function ProfileForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8 p-6 sm:p-10">
+    <form onSubmit={handleSubmit} noValidate className="space-y-8 p-6 sm:p-10">
       {leadingSection && (
         <>
           {leadingSection}
@@ -90,13 +99,30 @@ export default function ProfileForm({
         <PersonalInfoFields
           values={form}
           onChange={{ text: profile.setField, gender: (value) => profile.setField("gender", value) }}
+          errors={{
+            fullName: validation.errorFor("fullName"),
+            email: validation.errorFor("email"),
+            dateOfBirth: validation.errorFor("dateOfBirth"),
+          }}
+          onBlurField={validation.touch}
         />
       </FormSection>
 
       <Divider />
 
       <FormSection title="Residential address">
-        <AddressFields values={form.address} onChange={profile.setAddressField} />
+        <AddressFields
+          values={form.address}
+          onChange={profile.setAddressField}
+          errors={{
+            addressLine: validation.errorFor("addressLine"),
+            city: validation.errorFor("city"),
+            state: validation.errorFor("state"),
+            country: validation.errorFor("country"),
+            pincode: validation.errorFor("pincode"),
+          }}
+          onBlurField={validation.touch}
+        />
       </FormSection>
 
       <Divider />
@@ -121,6 +147,9 @@ export default function ProfileForm({
         />
       </section>
 
+      {showSummary && (
+        <Alert>Please fix the highlighted fields before continuing.</Alert>
+      )}
       {profile.error && <Alert>{profile.error}</Alert>}
       {profile.success && <Alert tone="success">{profile.success}</Alert>}
 

@@ -4,6 +4,7 @@ import GlobalApiLoader from "@/components/layout/GlobalApiLoader";
 import SessionTimeout from "@/components/layout/SessionTimeout";
 import SiteHeader from "@/components/layout/SiteHeader";
 import "./globals.css";
+import ErrorBoundary from "@/components/ui/ErrorBoundary";
 import LoadingScreen from "@/components/ui/LoadingScreen";
 
 export const metadata: Metadata = {
@@ -19,13 +20,17 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body suppressHydrationWarning>
-        <Suspense fallback={<LoadingScreen />}>
-          <SiteHeader />
-        </Suspense>
+        <ErrorBoundary name="site-header" silent>
+          <Suspense fallback={<LoadingScreen />}>
+            <SiteHeader />
+          </Suspense>
+        </ErrorBoundary>
         <GlobalApiLoader />
-        <Suspense fallback={<LoadingScreen />}>
-          <SessionTimeout />
-        </Suspense>
+        <ErrorBoundary name="session-timeout" silent>
+          <Suspense fallback={<LoadingScreen />}>
+            <SessionTimeout />
+          </Suspense>
+        </ErrorBoundary>
         {children}
       </body>
     </html>
