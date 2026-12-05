@@ -89,6 +89,7 @@ export default function DonationCategoriesSection({
                       onChange={(event) => onAmountChange(category.code, event.target.value)}
                       placeholder={checked ? `Min ${config.minAmount}` : "Amount"}
                       aria-invalid={Boolean(error)}
+                      style={error ? { borderColor: "#dc2626" } : undefined}
                       className="input pl-8 disabled:cursor-not-allowed disabled:opacity-50"
                     />
                   </div>
@@ -96,16 +97,16 @@ export default function DonationCategoriesSection({
               </div>
 
               {checked && category.requiresDescription && (
-                <Field error={otherDescriptionError} className="mt-4">
+                <div className="mt-4">
                   <TextField
-                    label="What would you like to support? *"
+                    label="What would you like to support?"
+                    error={otherDescriptionError}
                     value={values.otherDescription}
                     maxLength={config.otherDescriptionMaxLength}
                     onChange={(event) => onOtherDescriptionChange(event.target.value)}
-                    aria-invalid={Boolean(otherDescriptionError)}
                     required
                   />
-                </Field>
+                </div>
               )}
 
               {error && (

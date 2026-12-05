@@ -1,8 +1,14 @@
 import { DEFAULT_COUNTRY } from "@/constants/profile";
-import { todayISODate } from "@/lib/date-format";
+import {
+  compact,
+  validateDateOfBirth,
+  validateEmail,
+  validateFullName,
+  validatePincode,
+  validateTextRequired,
+  type FieldErrors,
+} from "@/lib/validators";
 import type { ProfilePayload, User } from "@/types/user";
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const EMPTY_PROFILE_FORM: ProfilePayload = {
   fullName: "",
@@ -46,21 +52,28 @@ export function normalizeProfile(form: ProfilePayload): ProfilePayload {
   return { ...form, fullName: form.fullName.trim(), email: form.email.trim() };
 }
 
-/** Returns the first validation error, or null when the form is valid. */
-export function validateProfileForm(form: ProfilePayload): string | null {
-  if (!form.fullName.trim()) return "Please enter your full name.";
-  if (!EMAIL_PATTERN.test(form.email.trim())) {
-    return "Please enter a valid email address.";
-  }
-  if (!form.dateOfBirth) return "Please select your date of birth.";
-  if (form.dateOfBirth >= todayISODate()) {
-    return "Date of birth must be in the past.";
-  }
+export type ProfileFieldKey =
+  | "fullName"
+  | "email"
+  | "dateOfBirth"
+  | "addressLine"
+  | "city"
+  | "state"
+  | "country"
+  | "pincode";
 
+/** One message per invalid field; an empty object means the form is valid. */
+export function validateProfileFields(form: ProfilePayload): FieldErrors<ProfileFieldKey> {
   const { addressLine, city, state, country, pincode } = form.address;
-  if (![addressLine, city, state, country, pincode].every((v) => v.trim())) {
-    return "Please complete all address fields.";
-  }
 
-  return null;
+  return compact<ProfileFieldKey>({
+    fullName: validateFullName(form.fullName),
+    email: validateEmail(form.email),
+    dateOfBirth: validateDateOfBirth(form.dateOfBirth),
+    addressLine: validateTextRequired(addressLine, "Address", 300),
+    city: validateTextRequired(city, "City", 100),
+    state: validateTextRequired(state, "State", 100),
+    country: validateTextRequired(country, "Country", 100),
+    pincode: validatePincode(pincode),
+  });
 }

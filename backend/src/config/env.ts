@@ -1,3 +1,4 @@
+import { DEFAULT_SESSION_MAX_HOURS, DEFAULT_SESSION_TTL_SECONDS } from "../constants/auth";
 import dotenv from "dotenv";
 
 dotenv.config();
@@ -22,6 +23,12 @@ function parseOrigins(): string[] {
 const nodeEnv = process.env.NODE_ENV || "development";
 const jwtSecret = required("JWT_SECRET");
 
+/** Positive number from an env var, or the fallback. */
+function positiveNumber(name: string, fallback: number): number {
+  const value = Number(process.env[name]);
+  return Number.isFinite(value) && value > 0 ? value : fallback;
+}
+
 /**
  * Validated once at startup so a missing secret stops the server immediately
  * instead of failing on the first login request.
@@ -33,6 +40,14 @@ export const env = {
   port: Number(process.env.PORT) || 5000,
   mongoUri: required("MONGO_URI"),
   jwtSecret,
+  session: {
+    /** How long one login (or one extension) lasts. Default 1 hour. */
+    ttlSeconds: Math.round(positiveNumber("SESSION_TTL_SECONDS", DEFAULT_SESSION_TTL_SECONDS)),
+    /** Hard ceiling from the original login, however often the session is extended. */
+    maxAgeSeconds: Math.round(
+      positiveNumber("SESSION_MAX_HOURS", DEFAULT_SESSION_MAX_HOURS) * 3600,
+    ),
+  },
   /** Optional dedicated CSRF secret; falls back to JWT_SECRET for compatibility. */
   csrfSecret: process.env.CSRF_SECRET || jwtSecret,
   frontendOrigins: parseOrigins(),

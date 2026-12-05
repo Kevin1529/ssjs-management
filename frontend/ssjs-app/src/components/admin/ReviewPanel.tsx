@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { BadgeCheck, CheckCircle2, Clock3, ShieldAlert, XCircle } from "lucide-react";
-import RejectionReasonField from "@/components/form/RejectionReasonField";
+import RejectDialog from "@/components/admin/RejectDialog";
 import Button from "@/components/ui/Button";
 import { humanizeStatus } from "@/lib/format";
 import type { User } from "@/types/user";
@@ -34,16 +34,16 @@ function ResolvedStatus({ status }: { status: User["status"] }) {
 }
 
 export default function ReviewPanel({ user, busy, onApprove, onReject }: ReviewPanelProps) {
-  const [showRejectForm, setShowRejectForm] = useState(false);
+  const [rejectOpen, setRejectOpen] = useState(false);
   const [reason, setReason] = useState("");
 
-  const closeForm = () => {
-    setShowRejectForm(false);
+  const closeDialog = useCallback(() => {
+    setRejectOpen(false);
     setReason("");
-  };
+  }, []);
 
   const confirmReject = async () => {
-    if (await onReject(reason)) closeForm();
+    if (await onReject(reason)) closeDialog();
   };
 
   return (
@@ -58,43 +58,35 @@ export default function ReviewPanel({ user, busy, onApprove, onReject }: ReviewP
             Review the applicant&apos;s details and documents before making a decision.
           </p>
 
-          {showRejectForm && (
-            <RejectionReasonField value={reason} onChange={setReason} className="mt-5" />
-          )}
-
           <div className="mt-6 flex flex-wrap gap-3">
             <Button
-              disabled={busy}
+              disabled={busy || rejectOpen}
               onClick={onApprove}
               icon={<CheckCircle2 size={17} />}
             >
               {busy ? "Processing..." : "Approve application"}
             </Button>
 
-            {showRejectForm ? (
-              <>
-                <Button
-                  variant="danger"
-                  disabled={busy || !reason.trim()}
-                  onClick={confirmReject}
-                >
-                  {busy ? "Processing..." : "Confirm rejection"}
-                </Button>
-                <Button variant="secondary" disabled={busy} onClick={closeForm}>
-                  Cancel
-                </Button>
-              </>
-            ) : (
-              <Button
-                variant="dangerOutline"
-                disabled={busy}
-                onClick={() => setShowRejectForm(true)}
-                icon={<XCircle size={17} />}
-              >
-                Reject application
-              </Button>
-            )}
+            <Button
+              variant="dangerOutline"
+              disabled={busy}
+              onClick={() => setRejectOpen(true)}
+              icon={<XCircle size={17} />}
+            >
+              Reject application
+            </Button>
           </div>
+
+          {rejectOpen && (
+            <RejectDialog
+              applicantName={user.fullName}
+              reason={reason}
+              onReasonChange={setReason}
+              onCancel={closeDialog}
+              onConfirm={() => void confirmReject()}
+              busy={busy}
+            />
+          )}
         </>
       )}
     </section>

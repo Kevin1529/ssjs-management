@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { useFormValidation } from "@/hooks/useFormValidation";
 import { getErrorMessage } from "@/lib/errors";
-import { normalizeProfile, validateProfileForm } from "@/lib/profile-form";
+import { normalizeProfile, validateProfileFields } from "@/lib/profile-form";
 import { validateDocuments, validatePhoto } from "@/lib/upload-rules";
 import { userService, type UploadResponse } from "@/services/user.service";
 import type { ProfilePayload, UploadType, UserAddress } from "@/types/user";
@@ -27,6 +28,8 @@ export function useProfileForm(
   const [uploadingDocuments, setUploadingDocuments] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const validation = useFormValidation(form, validateProfileFields);
+  const resetValidation = validation.reset;
 
   const setField = useCallback(
     <K extends TextField>(field: K, value: ProfilePayload[K]) => {
@@ -46,12 +49,20 @@ export function useProfileForm(
   );
 
   const resetFields = useCallback(() => {
+    resetValidation();
     setForm({
       ...initialValues,
       address: { ...initialValues.address },
       documents: [...initialValues.documents],
     });
-  }, [initialValues]);
+  }, [initialValues, resetValidation]);
+
+  /** Back to a pristine form: values, validation state, and any messages. */
+  const resetAll = useCallback(() => {
+    resetFields();
+    setError("");
+    setSuccess("");
+  }, [resetFields]);
 
   const uploadPhoto = useCallback(async (file?: File) => {
     if (!file) return;
@@ -108,22 +119,13 @@ export function useProfileForm(
   }, []);
 
   /**
-   * Validates, then runs `save`. Resolves true when the save succeeded.
-   * `validateExtra` checks fields that live outside this form's state.
+   * Runs `save` with the normalised form. Resolves true when it succeeded.
+   * Field validation happens before this, via `validation.check`.
    */
   const submit = useCallback(
-    async (
-      save: (payload: ProfilePayload) => Promise<unknown>,
-      validateExtra?: () => string | null,
-    ) => {
+    async (save: (payload: ProfilePayload) => Promise<unknown>) => {
       setError("");
       setSuccess("");
-
-      const problem = validateExtra?.() ?? validateProfileForm(form);
-      if (problem) {
-        setError(problem);
-        return false;
-      }
 
       setSaving(true);
       try {
@@ -141,6 +143,7 @@ export function useProfileForm(
 
   return {
     form,
+    validation,
     error,
     success,
     setSuccess,
@@ -151,6 +154,7 @@ export function useProfileForm(
     setField,
     setAddressField,
     resetFields,
+    resetAll,
     uploadPhoto,
     removePhoto,
     uploadDocuments,

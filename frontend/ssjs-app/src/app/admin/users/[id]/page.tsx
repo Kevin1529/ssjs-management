@@ -89,6 +89,7 @@ function AdminUserDetailsContent() {
           </Button>
         </div>
       </div>
+      {review.dialog}
     </main>
   );
 }

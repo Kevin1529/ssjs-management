@@ -8,20 +8,32 @@ import Alert from "@/components/ui/Alert";
 import Button from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
 import Spinner from "@/components/ui/Spinner";
+import TextField from "@/components/form/TextField";
+import { useConfirm } from "@/hooks/useConfirm";
 import { useDonationCategories } from "@/hooks/useDonationCategories";
+import { validateCategoryName } from "@/lib/validators";
 
 export default function DonationCategoriesPage() {
   const data = useDonationCategories();
+  const { confirm, dialog } = useConfirm();
   const [name, setName] = useState("");
   const [nameGu, setNameGu] = useState("");
+  const [showErrors, setShowErrors] = useState(false);
+  const nameError = showErrors ? validateCategoryName(name) : undefined;
 
   const working = data.busyId !== "";
 
-  const submit = async (event: React.FormEvent) => {
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setShowErrors(true);
+    if (validateCategoryName(name)) {
+      event.currentTarget.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      return;
+    }
     if (await data.add(name, nameGu)) {
       setName("");
       setNameGu("");
+      setShowErrors(false);
     }
   };
 
@@ -45,34 +57,32 @@ export default function DonationCategoriesPage() {
 
         <section aria-label="Add a category" className="mb-6 rounded-2xl border border-line bg-white p-5">
           <h3 className="mb-4 font-semibold text-brand">Add a category</h3>
-          <form onSubmit={submit} className="flex flex-col gap-3 lg:flex-row lg:items-end">
-            <label className="flex-1 text-sm font-medium text-ink">
-              Name (English) *
-              <input
-                className="input mt-2"
-                value={name}
-                maxLength={80}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="e.g. Anukampa Daan"
-                required
-              />
-            </label>
-            <label className="flex-1 text-sm font-medium text-ink">
-              Name (Gujarati)
-              <input
-                lang="gu"
-                className="input mt-2"
-                value={nameGu}
-                maxLength={80}
-                onChange={(event) => setNameGu(event.target.value)}
-                placeholder="ગુજરાતી નામ (optional)"
-              />
-            </label>
+          <form onSubmit={submit} noValidate className="flex flex-col gap-3 lg:flex-row lg:items-start">
+            <TextField
+              label="Name (English)"
+              required
+              className="flex-1"
+              value={name}
+              maxLength={80}
+              error={nameError}
+              onBlur={() => setShowErrors(true)}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="e.g. Anukampa Daan"
+            />
+            <TextField
+              label="Name (Gujarati)"
+              lang="gu"
+              className="flex-1"
+              value={nameGu}
+              maxLength={80}
+              onChange={(event) => setNameGu(event.target.value)}
+              placeholder="ગુજરાતી નામ (optional)"
+            />
             <Button
               type="submit"
               loading={data.busyId === "new"}
               loadingText="Adding..."
-              disabled={working || name.trim().length < 2}
+              disabled={working}
               icon={<Plus size={16} />}
             >
               Add category
@@ -113,10 +123,14 @@ export default function DonationCategoriesPage() {
                   busy={data.busyId === category._id}
                   disabled={working}
                   onRename={(newName, newNameGu) => data.rename(category, newName, newNameGu)}
-                  onRemove={() => {
-                    if (window.confirm(`Remove "${category.name}"? Donors will no longer see it. Past donations are not affected.`)) {
-                      void data.remove(category);
-                    }
+                  onRemove={async () => {
+                    const proceed = await confirm({
+                      title: "Remove category?",
+                      message: `Remove "${category.name}"? Donors will no longer see it. Past donations are not affected.`,
+                      confirmLabel: "Remove",
+                      tone: "danger",
+                    });
+                    if (proceed) void data.remove(category);
                   }}
                 />
               ))}
@@ -124,6 +138,7 @@ export default function DonationCategoriesPage() {
           )}
         </section>
       </div>
+      {dialog}
     </main>
   );
 }

@@ -87,6 +87,7 @@ export default function DonationManagementPage() {
               <DonationsTable
                 donations={donations.donations}
                 busyId={review.pendingId}
+                approveDisabled={Boolean(rejecting)}
                 onView={(donation) => router.push(`/admin/donations/${donation._id}`)}
                 onApprove={(donation) => void review.approve(donation)}
                 onReject={setRejecting}
@@ -101,6 +102,8 @@ export default function DonationManagementPage() {
           )}
         </section>
       </div>
+
+      {review.dialog}
 
       {rejecting && (
         <RejectDialog

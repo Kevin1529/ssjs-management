@@ -1,5 +1,7 @@
 import type { Request, Response } from "express";
 import { COOKIE_NAMES } from "../constants/auth";
+import { env } from "../config/env";
+import { sessionGrant } from "../services/session.service";
 import { OTP_TTL_SECONDS, requestOtp, verifyOtp } from "../services/otp.service";
 import { findOrCreateUserByMobile } from "../services/user.service";
 import { asyncHandler } from "../utils/asyncHandler";
@@ -27,11 +29,13 @@ export const verifyOTP = asyncHandler(async (req: Request, res: Response) => {
   const user = await findOrCreateUserByMobile(mobileNumber);
   if (!user) throw new Error("User could not be created");
 
-  setAuthCookie(res, COOKIE_NAMES.user, signUserToken(user._id.toString()));
+  const issued = signUserToken(user._id.toString());
+  setAuthCookie(res, COOKIE_NAMES.user, issued);
 
   res.status(200).json({
     success: true,
     message: "OTP verified successfully",
+    session: sessionGrant(issued.expiresAt, issued.authAt, env.session.maxAgeSeconds),
     user: {
       id: user._id,
       mobileNumber: user.mobileNumber,

@@ -105,3 +105,10 @@ export const donationSubmitRateLimit = createRateLimiter({
   max: 10,
   message: "Too many donation submissions. Please try again later.",
 });
+
+/** Extending a session happens at most a few times an hour per person; this stops scripted abuse. */
+export const sessionRefreshRateLimit = createRateLimiter({
+  windowMs: FIFTEEN_MINUTES_MS,
+  max: 60,
+  message: "Too many session requests. Please try again later.",
+});

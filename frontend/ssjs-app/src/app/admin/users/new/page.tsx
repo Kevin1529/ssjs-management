@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, UserPlus } from "lucide-react";
@@ -8,10 +8,15 @@ import MobileNumberField from "@/components/form/MobileNumberField";
 import FormSection from "@/components/form/FormSection";
 import ProfileForm from "@/components/profile/ProfileForm";
 import ProfileFormShell from "@/components/profile/ProfileFormShell";
+import { useFormValidation } from "@/hooks/useFormValidation";
+import { compact, validateMobile, type FieldErrors } from "@/lib/validators";
 import { adminService } from "@/services/admin.service";
-import { DEFAULT_COUNTRY_CODE, isValidMobileNumber, normalizeMobileNumber } from "@/lib/phone";
+import { DEFAULT_COUNTRY_CODE, normalizeMobileNumber } from "@/lib/phone";
 import { EMPTY_PROFILE_FORM } from "@/lib/profile-form";
 import type { ProfilePayload } from "@/types/user";
+
+const validateSignIn = ({ mobileNumber }: { mobileNumber: string }): FieldErrors<"mobileNumber"> =>
+  compact({ mobileNumber: validateMobile(mobileNumber) });
 
 const MEMBERS_PATH = "/admin/users";
 const SUCCESS_REDIRECT_DELAY_MS = 1500;
@@ -23,10 +28,19 @@ export default function AddMemberPage() {
   const router = useRouter();
   const [mobileNumber, setMobileNumber] = useState(DEFAULT_COUNTRY_CODE);
 
-  const validateMobileNumber = () =>
-    isValidMobileNumber(normalizeMobileNumber(mobileNumber))
-      ? null
-      : "Please enter a valid mobile number with country code.";
+  const signInValues = useMemo(() => ({ mobileNumber }), [mobileNumber]);
+  const signIn = useFormValidation(signInValues, validateSignIn);
+
+  // Clear the sign-in field and its errors when leaving the page (the page's
+  // state can outlive navigation).
+  const resetSignIn = signIn.reset;
+  useEffect(
+    () => () => {
+      setMobileNumber(DEFAULT_COUNTRY_CODE);
+      resetSignIn();
+    },
+    [resetSignIn],
+  );
 
   const addMember = async (payload: ProfilePayload) => {
     const member = await adminService.createMember({
@@ -34,6 +48,7 @@ export default function AddMemberPage() {
       mobileNumber: normalizeMobileNumber(mobileNumber),
     });
     setMobileNumber(DEFAULT_COUNTRY_CODE);
+    signIn.reset();
     return member;
   };
 
@@ -73,6 +88,7 @@ export default function AddMemberPage() {
           <FormSection title="Sign-in details">
             <MobileNumberField
               required
+              {...signIn.field("mobileNumber")}
               value={mobileNumber}
               onChange={(event) => setMobileNumber(event.target.value)}
               hint="The member signs in with this number using a one-time password."
@@ -80,7 +96,7 @@ export default function AddMemberPage() {
             />
           </FormSection>
         }
-        validateExtra={validateMobileNumber}
+        validateExtra={signIn.check}
         successMessage="Member added successfully. Redirecting to the member directory..."
         successDelayMs={SUCCESS_REDIRECT_DELAY_MS}
         onSuccess={() => router.push(MEMBERS_PATH)}

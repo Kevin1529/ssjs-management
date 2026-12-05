@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LockKeyhole } from "lucide-react";
 import EmailField from "@/components/form/EmailField";
@@ -9,7 +9,14 @@ import Alert from "@/components/ui/Alert";
 import Button from "@/components/ui/Button";
 import { setActiveRole } from "@/lib/active-role";
 import { getErrorMessage } from "@/lib/errors";
+import { useFormValidation } from "@/hooks/useFormValidation";
+import { compact, validateEmail, validatePassword, type FieldErrors } from "@/lib/validators";
 import { adminService } from "@/services/admin.service";
+
+type LoginValues = { email: string; password: string };
+
+const validateLogin = ({ email, password }: LoginValues): FieldErrors<keyof LoginValues> =>
+  compact({ email: validateEmail(email), password: validatePassword(password) });
 
 export default function AdminLoginForm() {
   const router = useRouter();
@@ -19,9 +26,13 @@ export default function AdminLoginForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const handleSubmit = async (event: React.FormEvent) => {
+  const values = useMemo(() => ({ email, password }), [email, password]);
+  const validation = useFormValidation(values, validateLogin);
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
+    if (!validation.check(event.currentTarget)) return;
     setLoading(true);
 
     try {
@@ -49,16 +60,18 @@ export default function AdminLoginForm() {
       <h2 className="mt-3 text-3xl font-semibold text-brand">Welcome back.</h2>
       <p className="mt-3 text-sm text-gray-500">Sign in to manage membership applications.</p>
 
-      <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+      <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-5">
         <EmailField
           required
           placeholder="admin@example.com"
+          {...validation.field("email")}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
         <PasswordField
           required
           placeholder="Enter your password"
+          {...validation.field("password")}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />

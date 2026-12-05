@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { useConfirm } from "@/hooks/useConfirm";
 import { getErrorMessage } from "@/lib/errors";
 import { adminService } from "@/services/admin.service";
 import type { User } from "@/types/user";
@@ -14,6 +15,7 @@ interface Options {
 /** Approve/reject actions shared by the admin dashboard and detail pages. */
 export function useReviewActions({ onChanged, onError }: Options) {
   const [pendingId, setPendingId] = useState("");
+  const { confirm, dialog } = useConfirm();
 
   const run = useCallback(
     async (userId: string, action: () => Promise<void>, fallback: string) => {
@@ -34,24 +36,36 @@ export function useReviewActions({ onChanged, onError }: Options) {
 
   const approve = useCallback(
     async (user: User) => {
-      if (!window.confirm(`Approve ${user.fullName || "this member"}?`)) {
-        return false;
-      }
+      const name = user.fullName || "this member";
+      const proceed = await confirm({
+        title: "Approve member?",
+        message: `Approve ${name}? A membership ID will be generated and the applicant will be notified.`,
+        confirmLabel: "Approve",
+      });
+      if (!proceed) return false;
 
-      return run(
+      let membershipId = "";
+      const approved = await run(
         user._id,
         async () => {
           const result = await adminService.approveUser(user._id);
-          alert(
-            `User approved successfully. Membership ID: ${
-              result.uniqueUserId || "Generated"
-            }`,
-          );
+          membershipId = result.uniqueUserId || "Generated";
         },
         "Approval failed.",
       );
+
+      if (approved) {
+        await confirm({
+          title: "Member approved",
+          message: `${name} was approved successfully.\nMembership ID: ${membershipId}`,
+          confirmLabel: "Done",
+          tone: "success",
+          hideCancel: true,
+        });
+      }
+      return approved;
     },
-    [run],
+    [run, confirm],
   );
 
   const reject = useCallback(
@@ -66,5 +80,5 @@ export function useReviewActions({ onChanged, onError }: Options) {
     [run],
   );
 
-  return { pendingId, isBusy: pendingId !== "", approve, reject };
+  return { pendingId, isBusy: pendingId !== "", approve, reject, dialog };
 }

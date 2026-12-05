@@ -4,6 +4,7 @@ import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { useDonationForm } from "@/hooks/useDonationForm";
+import ErrorBoundary from "@/components/ui/ErrorBoundary";
 import DonationForm from "./DonationForm";
 
 interface Props {
@@ -96,7 +97,9 @@ export default function DonationModal({ onClose }: Props) {
           </button>
         </header>
 
-        <DonationForm form={form} onClose={requestClose} />
+        <ErrorBoundary name="donation-form" title="The donation form hit a problem">
+          <DonationForm form={form} onClose={requestClose} />
+        </ErrorBoundary>
       </div>
     </div>,
     document.body,

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { useConfirm } from "@/hooks/useConfirm";
 import { formatRupees } from "@/lib/format";
 import { getErrorMessage } from "@/lib/errors";
 import { donationService } from "@/services/donation.service";
@@ -20,6 +21,7 @@ interface Options {
 /** Approve / reject / resend actions shared by the donation list and detail pages. */
 export function useDonationReview({ onChanged, onNotice }: Options) {
   const [pendingId, setPendingId] = useState("");
+  const { confirm, dialog } = useConfirm();
 
   const run = useCallback(
     async (id: string, task: () => Promise<Notice>, fallback: string) => {
@@ -40,10 +42,13 @@ export function useDonationReview({ onChanged, onNotice }: Options) {
 
   const approve = useCallback(
     async (donation: Donation) => {
-      const confirmed = window.confirm(
-        `Approve ${donation.donationNo} (${formatRupees(donation.totalAmount)}) from ${donation.donor.fullName}?\n\n` +
+      const confirmed = await confirm({
+        title: "Approve donation?",
+        message:
+          `Approve ${donation.donationNo} (${formatRupees(donation.totalAmount)}) from ${donation.donor.fullName}?\n\n` +
           `Confirm UTR ${donation.utrNumber} appears in the bank statement. A receipt will be generated and emailed.`,
-      );
+        confirmLabel: "Approve & send receipt",
+      });
       if (!confirmed) return false;
 
       return run(
@@ -56,7 +61,7 @@ export function useDonationReview({ onChanged, onNotice }: Options) {
         "Approval failed.",
       );
     },
-    [run],
+    [run, confirm],
   );
 
   const reject = useCallback(
@@ -85,5 +90,5 @@ export function useDonationReview({ onChanged, onNotice }: Options) {
     [run],
   );
 
-  return { pendingId, isBusy: pendingId !== "", approve, reject, resend };
+  return { pendingId, isBusy: pendingId !== "", approve, reject, resend, dialog };
 }

@@ -28,21 +28,21 @@ export default function PaymentProofSection({
 
   return (
     <div className="grid gap-5 sm:grid-cols-2">
-      <Field error={showErrors ? errors.utrNumber : undefined}>
+      <div>
         <TextField
-          label="UTR / transaction number *"
+          label="UTR / transaction number"
+          error={showErrors ? errors.utrNumber : undefined}
           value={values.utrNumber}
           maxLength={40}
           autoComplete="off"
           onChange={(event) => onUtrChange(event.target.value)}
-          aria-invalid={Boolean(showErrors && errors.utrNumber)}
           hint="Shown in your bank or UPI app after the payment."
           required
         />
-      </Field>
+      </div>
 
       <Field error={receiptMessage}>
-        <p className="mb-2 text-sm font-medium text-ink">Payment receipt *</p>
+        <p className="mb-2 text-sm font-medium text-ink">Payment receipt <span aria-hidden="true" style={{ color: "#dc2626" }}>*</span></p>
         <div className="flex flex-wrap items-center gap-3">
           <FileInputButton
             accept={RECEIPT_ACCEPT}

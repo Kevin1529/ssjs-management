@@ -1,4 +1,5 @@
 import { apiRequest } from "@/lib/api";
+import { clearSession, saveSession } from "@/lib/session-store";
 import type { UploadType } from "@/types/user";
 import type { UploadResponse } from "@/services/user.service";
 import type {
@@ -9,21 +10,26 @@ import type {
   AllUsersParams,
   AllUsersResponse,
   ApiMessage,
+  LoginResponse,
   PendingUsersResponse,
 } from "@/types/admin";
 
 const userPath = (userId: string) => encodeURIComponent(userId);
 
 export const adminService = {
-  login(email: string, password: string) {
-    return apiRequest<ApiMessage>("/admin/login", {
+  async login(email: string, password: string) {
+    const response = await apiRequest<LoginResponse>("/admin/login", {
       method: "POST",
       body: JSON.stringify({ email, password }),
     });
+    saveSession("admin", response.session);
+    return response;
   },
 
-  logout() {
-    return apiRequest<ApiMessage>("/admin/logout", { method: "POST" });
+  async logout() {
+    const response = await apiRequest<ApiMessage>("/admin/logout", { method: "POST" });
+    clearSession("admin");
+    return response;
   },
 
   getPendingUsers() {

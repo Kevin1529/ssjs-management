@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Check, Lock, Pencil, Trash2, X } from "lucide-react";
 import Button from "@/components/ui/Button";
+import { validateCategoryName } from "@/lib/validators";
 import type { ManagedDonationCategory } from "@/types/donation";
 
 interface CategoryRowProps {
@@ -25,14 +26,20 @@ export default function CategoryRow({
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(category.name);
   const [nameGu, setNameGu] = useState(category.nameGu);
+  const nameErrorId = useId();
+  const [showError, setShowError] = useState(false);
+  const nameError = showError ? validateCategoryName(name) : undefined;
 
   const startEdit = () => {
     setName(category.name);
     setNameGu(category.nameGu);
+    setShowError(false);
     setEditing(true);
   };
 
   const save = async () => {
+    setShowError(true);
+    if (validateCategoryName(name)) return;
     if (await onRename(name, nameGu)) setEditing(false);
   };
 
@@ -42,24 +49,35 @@ export default function CategoryRow({
 
       {editing ? (
         <form
-          className="flex flex-1 flex-col gap-2 sm:flex-row"
+          noValidate
+          className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-start"
           onSubmit={(event) => {
             event.preventDefault();
             void save();
           }}
         >
-          <input
-            aria-label="Category name in English"
-            className="input flex-1"
-            value={name}
-            maxLength={80}
-            onChange={(event) => setName(event.target.value)}
-            autoFocus
-          />
+          <div className="flex-1">
+            <input
+              aria-label="Category name in English"
+              className="input"
+              style={nameError ? { borderColor: "#dc2626" } : undefined}
+              aria-invalid={nameError ? true : undefined}
+              aria-describedby={nameError ? nameErrorId : undefined}
+              value={name}
+              maxLength={80}
+              onChange={(event) => setName(event.target.value)}
+              autoFocus
+            />
+            {nameError && (
+              <p id={nameErrorId} role="alert" className="mt-1.5 text-xs text-red-600">
+                {nameError}
+              </p>
+            )}
+          </div>
           <input
             aria-label="Category name in Gujarati"
             lang="gu"
-            className="input flex-1"
+            className="input sm:flex-1"
             value={nameGu}
             maxLength={80}
             placeholder="ગુજરાતી નામ (optional)"
