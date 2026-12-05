@@ -19,12 +19,14 @@ const columns = [
 interface Props {
   donations: Donation[];
   busyId: string;
+  /** Blocks Approve everywhere, e.g. while a rejection is being written. */
+  approveDisabled?: boolean;
   onView: (donation: Donation) => void;
   onApprove: (donation: Donation) => void;
   onReject: (donation: Donation) => void;
 }
 
-export default function DonationsTable({ donations, busyId, onView, onApprove, onReject }: Props) {
+export default function DonationsTable({ donations, busyId, approveDisabled = false, onView, onApprove, onReject }: Props) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[1000px] text-left">
@@ -83,7 +85,7 @@ export default function DonationsTable({ donations, busyId, onView, onApprove, o
                       <>
                         <Button
                           size="sm"
-                          disabled={busy}
+                          disabled={busy || approveDisabled}
                           onClick={() => onApprove(donation)}
                           aria-label={`Approve ${donation.donationNo}`}
                         >

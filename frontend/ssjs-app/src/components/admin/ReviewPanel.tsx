@@ -5,6 +5,7 @@ import { BadgeCheck, CheckCircle2, Clock3, ShieldAlert, XCircle } from "lucide-r
 import RejectionReasonField from "@/components/form/RejectionReasonField";
 import Button from "@/components/ui/Button";
 import { humanizeStatus } from "@/lib/format";
+import { validateRejectionReason } from "@/lib/validators";
 import type { User } from "@/types/user";
 
 interface ReviewPanelProps {
@@ -36,13 +37,18 @@ function ResolvedStatus({ status }: { status: User["status"] }) {
 export default function ReviewPanel({ user, busy, onApprove, onReject }: ReviewPanelProps) {
   const [showRejectForm, setShowRejectForm] = useState(false);
   const [reason, setReason] = useState("");
+  const [showError, setShowError] = useState(false);
+  const reasonError = showError ? validateRejectionReason(reason) : undefined;
 
   const closeForm = () => {
     setShowRejectForm(false);
     setReason("");
+    setShowError(false);
   };
 
   const confirmReject = async () => {
+    setShowError(true);
+    if (validateRejectionReason(reason)) return;
     if (await onReject(reason)) closeForm();
   };
 
@@ -59,12 +65,18 @@ export default function ReviewPanel({ user, busy, onApprove, onReject }: ReviewP
           </p>
 
           {showRejectForm && (
-            <RejectionReasonField value={reason} onChange={setReason} className="mt-5" />
+            <RejectionReasonField
+              value={reason}
+              onChange={setReason}
+              error={reasonError}
+              onBlur={() => setShowError(true)}
+              className="mt-5"
+            />
           )}
 
           <div className="mt-6 flex flex-wrap gap-3">
             <Button
-              disabled={busy}
+              disabled={busy || showRejectForm}
               onClick={onApprove}
               icon={<CheckCircle2 size={17} />}
             >
@@ -75,7 +87,7 @@ export default function ReviewPanel({ user, busy, onApprove, onReject }: ReviewP
               <>
                 <Button
                   variant="danger"
-                  disabled={busy || !reason.trim()}
+                  disabled={busy}
                   onClick={confirmReject}
                 >
                   {busy ? "Processing..." : "Confirm rejection"}

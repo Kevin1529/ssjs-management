@@ -5,6 +5,8 @@ interface PendingApplicationItemProps {
   user: User;
   /** True while any review action is running (disables all buttons). */
   disabled: boolean;
+  /** Extra lock on Approve only (a rejection is in progress). */
+  approveDisabled?: boolean;
   /** True while this specific user is being processed. */
   processing: boolean;
   onView: () => void;
@@ -15,6 +17,7 @@ interface PendingApplicationItemProps {
 export default function PendingApplicationItem({
   user,
   disabled,
+  approveDisabled = false,
   processing,
   onView,
   onApprove,
@@ -41,7 +44,7 @@ export default function PendingApplicationItem({
         <Button variant="secondary" size="sm" onClick={onView}>
           View details
         </Button>
-        <Button size="sm" disabled={disabled} onClick={onApprove}>
+        <Button size="sm" disabled={disabled || approveDisabled} onClick={onApprove}>
           {processing ? "Processing..." : "Approve"}
         </Button>
         <Button variant="dangerOutline" size="sm" disabled={disabled} onClick={onReject}>

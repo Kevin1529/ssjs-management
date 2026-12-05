@@ -94,6 +94,7 @@ export default function AdminDashboard() {
                   key={user._id}
                   user={user}
                   disabled={review.isBusy}
+                  approveDisabled={Boolean(rejectTarget)}
                   processing={review.pendingId === user._id}
                   onView={() => router.push(`/admin/users/${user._id}`)}
                   onApprove={() => review.approve(user)}
@@ -104,6 +105,8 @@ export default function AdminDashboard() {
           )}
         </section>
       </div>
+
+      {review.dialog}
 
       {rejectTarget && (
         <RejectDialog

@@ -226,7 +226,7 @@ function AdminDonationDetailsContent() {
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
               <Button
-                disabled={busy}
+                disabled={busy || rejectOpen}
                 onClick={() => void review.approve(donation)}
                 icon={<Check size={17} />}
               >
@@ -258,6 +258,8 @@ function AdminDonationDetailsContent() {
           </div>
         )}
       </div>
+
+      {review.dialog}
 
       {rejectOpen && (
         <RejectDialog

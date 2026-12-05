@@ -9,11 +9,13 @@ import Button from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
 import Spinner from "@/components/ui/Spinner";
 import TextField from "@/components/form/TextField";
+import { useConfirm } from "@/hooks/useConfirm";
 import { useDonationCategories } from "@/hooks/useDonationCategories";
 import { validateCategoryName } from "@/lib/validators";
 
 export default function DonationCategoriesPage() {
   const data = useDonationCategories();
+  const { confirm, dialog } = useConfirm();
   const [name, setName] = useState("");
   const [nameGu, setNameGu] = useState("");
   const [showErrors, setShowErrors] = useState(false);
@@ -121,10 +123,14 @@ export default function DonationCategoriesPage() {
                   busy={data.busyId === category._id}
                   disabled={working}
                   onRename={(newName, newNameGu) => data.rename(category, newName, newNameGu)}
-                  onRemove={() => {
-                    if (window.confirm(`Remove "${category.name}"? Donors will no longer see it. Past donations are not affected.`)) {
-                      void data.remove(category);
-                    }
+                  onRemove={async () => {
+                    const proceed = await confirm({
+                      title: "Remove category?",
+                      message: `Remove "${category.name}"? Donors will no longer see it. Past donations are not affected.`,
+                      confirmLabel: "Remove",
+                      tone: "danger",
+                    });
+                    if (proceed) void data.remove(category);
                   }}
                 />
               ))}
@@ -132,6 +138,7 @@ export default function DonationCategoriesPage() {
           )}
         </section>
       </div>
+      {dialog}
     </main>
   );
 }
