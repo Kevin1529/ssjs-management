@@ -63,7 +63,16 @@ export default function ProfileForm({
   const redirectTimer = useRef<number | undefined>(undefined);
   const action = variant === "create" ? null : ACTION_COPY[variant];
 
-  useEffect(() => () => window.clearTimeout(redirectTimer.current), []);
+  // "add" starts blank every time it is shown. Next can keep a hidden page's
+  // state alive when you navigate away, so reset on leave, not just on unmount.
+  const { resetAll } = profile;
+  useEffect(
+    () => () => {
+      window.clearTimeout(redirectTimer.current);
+      if (variant === "add") resetAll();
+    },
+    [variant, resetAll],
+  );
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();

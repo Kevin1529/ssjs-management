@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, UserPlus } from "lucide-react";
@@ -30,6 +30,17 @@ export default function AddMemberPage() {
 
   const signInValues = useMemo(() => ({ mobileNumber }), [mobileNumber]);
   const signIn = useFormValidation(signInValues, validateSignIn);
+
+  // Clear the sign-in field and its errors when leaving the page (the page's
+  // state can outlive navigation).
+  const resetSignIn = signIn.reset;
+  useEffect(
+    () => () => {
+      setMobileNumber(DEFAULT_COUNTRY_CODE);
+      resetSignIn();
+    },
+    [resetSignIn],
+  );
 
   const addMember = async (payload: ProfilePayload) => {
     const member = await adminService.createMember({

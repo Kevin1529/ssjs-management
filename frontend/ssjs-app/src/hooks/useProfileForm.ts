@@ -57,6 +57,13 @@ export function useProfileForm(
     });
   }, [initialValues, resetValidation]);
 
+  /** Back to a pristine form: values, validation state, and any messages. */
+  const resetAll = useCallback(() => {
+    resetFields();
+    setError("");
+    setSuccess("");
+  }, [resetFields]);
+
   const uploadPhoto = useCallback(async (file?: File) => {
     if (!file) return;
 
@@ -147,6 +154,7 @@ export function useProfileForm(
     setField,
     setAddressField,
     resetFields,
+    resetAll,
     uploadPhoto,
     removePhoto,
     uploadDocuments,
