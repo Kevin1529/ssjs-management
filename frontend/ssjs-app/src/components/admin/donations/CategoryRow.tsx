@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { Check, Lock, Pencil, Trash2, X } from "lucide-react";
+import { useResetOnLeave } from "@/hooks/useResetOnLeave";
 import Button from "@/components/ui/Button";
 import { validateCategoryName } from "@/lib/validators";
 import type { ManagedDonationCategory } from "@/types/donation";
@@ -29,6 +30,10 @@ export default function CategoryRow({
   const nameErrorId = useId();
   const [showError, setShowError] = useState(false);
   const nameError = showError ? validateCategoryName(name) : undefined;
+  useResetOnLeave(() => {
+    setEditing(false);
+    setShowError(false);
+  });
 
   const startEdit = () => {
     setName(category.name);
