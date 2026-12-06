@@ -92,8 +92,14 @@ export default function ProfileForm({
     }
   };
 
+  // Flex + inline gap: section spacing never depends on generated CSS.
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-8 p-6 sm:p-10">
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="p-6 sm:p-10"
+      style={{ display: "flex", flexDirection: "column", gap: 40 }}
+    >
       {leadingSection && (
         <>
           {leadingSection}
@@ -137,8 +143,9 @@ export default function ProfileForm({
       <FormSection title="Profile photo">
         <PhotoUploadField
           photoUrl={form.profilePhoto}
-          uploading={profile.uploadingPhoto}
-          onUpload={profile.uploadPhoto}
+          pendingPreviewUrl={profile.pendingPhoto?.previewUrl}
+          uploading={profile.uploading}
+          onSelect={profile.selectPhoto}
           onRemove={profile.removePhoto}
         />
       </FormSection>
@@ -148,9 +155,11 @@ export default function ProfileForm({
       <section>
         <DocumentsUploadField
           documents={form.documents}
-          uploading={profile.uploadingDocuments}
-          onUpload={profile.uploadDocuments}
+          pendingDocuments={profile.pendingDocuments}
+          uploading={profile.uploading}
+          onSelect={profile.selectDocuments}
           onRemove={profile.removeDocument}
+          onRemovePending={profile.removePendingDocument}
         />
       </section>
 
