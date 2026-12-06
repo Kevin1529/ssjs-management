@@ -8,6 +8,17 @@ import { validateDocuments, validatePhoto } from "@/lib/upload-rules";
 import { userService, type UploadResponse } from "@/services/user.service";
 import type { ProfilePayload, UploadType, UserAddress } from "@/types/user";
 
+/** A file the user picked but has not submitted yet, with a local preview URL. */
+export interface PendingFile {
+  file: File;
+  previewUrl: string;
+}
+
+const toPending = (file: File): PendingFile => ({ file, previewUrl: URL.createObjectURL(file) });
+const releasePending = (item?: PendingFile | null) => {
+  if (item) URL.revokeObjectURL(item.previewUrl);
+};
+
 type TextField = "fullName" | "email" | "dateOfBirth" | "gender";
 
 /** Uploads one file and resolves with its URL. Differs between member and admin sessions. */
@@ -24,8 +35,7 @@ export function useProfileForm(
 ) {
   const [form, setForm] = useState(initialValues);
   const [saving, setSaving] = useState(false);
-  const [uploadingPhoto, setUploadingPhoto] = useState(false);
-  const [uploadingDocuments, setUploadingDocuments] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const validation = useFormValidation(form, validateProfileFields);
@@ -48,8 +58,14 @@ export function useProfileForm(
     [],
   );
 
+  // Chosen files wait here and are uploaded only when the form is submitted.
+  const [pendingPhoto, setPendingPhoto] = useState<PendingFile | null>(null);
+  const [pendingDocuments, setPendingDocuments] = useState<PendingFile[]>([]);
+
   const resetFields = useCallback(() => {
     resetValidation();
+    setPendingPhoto((current) => (releasePending(current), null));
+    setPendingDocuments((current) => (current.forEach(releasePending), []));
     setForm({
       ...initialValues,
       address: { ...initialValues.address },
@@ -64,29 +80,25 @@ export function useProfileForm(
     setSuccess("");
   }, [resetFields]);
 
-  const uploadPhoto = useCallback(async (file?: File) => {
+  const selectPhoto = useCallback((file?: File) => {
     if (!file) return;
 
     setError("");
     const problem = validatePhoto(file);
     if (problem) return setError(problem);
 
-    setUploadingPhoto(true);
-    try {
-      const result = await uploadFile(file, "photo");
-      setForm((current) => ({ ...current, profilePhoto: result.fileUrl }));
-    } catch (uploadError) {
-      setError(getErrorMessage(uploadError, "Photo upload failed."));
-    } finally {
-      setUploadingPhoto(false);
-    }
-  }, [uploadFile]);
+    setPendingPhoto((current) => {
+      releasePending(current);
+      return toPending(file);
+    });
+  }, []);
 
   const removePhoto = useCallback(() => {
+    setPendingPhoto((current) => (releasePending(current), null));
     setForm((current) => ({ ...current, profilePhoto: "" }));
   }, []);
 
-  const uploadDocuments = useCallback(async (fileList: FileList | null) => {
+  const selectDocuments = useCallback((fileList: FileList | null) => {
     if (!fileList?.length) return;
 
     const files = Array.from(fileList);
@@ -94,28 +106,21 @@ export function useProfileForm(
     const problem = validateDocuments(files);
     if (problem) return setError(problem);
 
-    setUploadingDocuments(true);
-    try {
-      const results = await Promise.all(
-        files.map((file) => uploadFile(file, "document")),
-      );
-      const urls = results.map((result) => result.fileUrl);
-      setForm((current) => ({
-        ...current,
-        documents: [...current.documents, ...urls],
-      }));
-    } catch (uploadError) {
-      setError(getErrorMessage(uploadError, "Document upload failed."));
-    } finally {
-      setUploadingDocuments(false);
-    }
-  }, [uploadFile]);
+    setPendingDocuments((current) => [...current, ...files.map(toPending)]);
+  }, []);
 
   const removeDocument = useCallback((index: number) => {
     setForm((current) => ({
       ...current,
       documents: current.documents.filter((_, i) => i !== index),
     }));
+  }, []);
+
+  const removePendingDocument = useCallback((index: number) => {
+    setPendingDocuments((current) => {
+      releasePending(current[index]);
+      return current.filter((_, i) => i !== index);
+    });
   }, []);
 
   /**
@@ -128,8 +133,37 @@ export function useProfileForm(
       setSuccess("");
 
       setSaving(true);
+      let payload = form;
+
+      // 1. Upload whatever was chosen. Uploaded files move into the form so a
+      //    retry after a failed save never uploads them twice.
+      if (pendingPhoto || pendingDocuments.length > 0) {
+        setUploading(true);
+        try {
+          const [photo, documents] = await Promise.all([
+            pendingPhoto ? uploadFile(pendingPhoto.file, "photo") : null,
+            Promise.all(pendingDocuments.map((item) => uploadFile(item.file, "document"))),
+          ]);
+          payload = {
+            ...form,
+            profilePhoto: photo ? photo.fileUrl : form.profilePhoto,
+            documents: [...form.documents, ...documents.map((result) => result.fileUrl)],
+          };
+          setForm(payload);
+          setPendingPhoto((current) => (releasePending(current), null));
+          setPendingDocuments((current) => (current.forEach(releasePending), []));
+        } catch (uploadError) {
+          setError(getErrorMessage(uploadError, "File upload failed. Please try again."));
+          setUploading(false);
+          setSaving(false);
+          return false;
+        }
+        setUploading(false);
+      }
+
+      // 2. Save the profile.
       try {
-        await save(normalizeProfile(form));
+        await save(normalizeProfile(payload));
         return true;
       } catch (saveError) {
         setError(getErrorMessage(saveError, "Unable to save your profile."));
@@ -138,7 +172,7 @@ export function useProfileForm(
         setSaving(false);
       }
     },
-    [form],
+    [form, pendingPhoto, pendingDocuments, uploadFile],
   );
 
   return {
@@ -148,17 +182,19 @@ export function useProfileForm(
     success,
     setSuccess,
     saving,
-    uploadingPhoto,
-    uploadingDocuments,
-    busy: saving || uploadingPhoto || uploadingDocuments,
+    uploading,
+    busy: saving,
+    pendingPhoto,
+    pendingDocuments,
     setField,
     setAddressField,
     resetFields,
     resetAll,
-    uploadPhoto,
+    selectPhoto,
     removePhoto,
-    uploadDocuments,
+    selectDocuments,
     removeDocument,
+    removePendingDocument,
     submit,
   };
 }

@@ -4,22 +4,28 @@ import ProfilePhoto from "@/components/ui/ProfilePhoto";
 import FileInputButton from "./FileInputButton";
 
 interface PhotoUploadFieldProps {
+  /** Saved photo URL. */
   photoUrl: string;
-  uploading: boolean;
-  onUpload: (file?: File) => void;
+  /** Local preview of a chosen photo that has not been submitted yet. */
+  pendingPreviewUrl?: string;
+  uploading?: boolean;
+  onSelect: (file?: File) => void;
   onRemove: () => void;
 }
 
 export default function PhotoUploadField({
   photoUrl,
-  uploading,
-  onUpload,
+  pendingPreviewUrl,
+  uploading = false,
+  onSelect,
   onRemove,
 }: PhotoUploadFieldProps) {
+  const shown = pendingPreviewUrl || photoUrl;
+
   return (
     <div className="flex flex-wrap items-center gap-4">
       <ProfilePhoto
-        src={photoUrl}
+        src={shown}
         alt="Profile preview"
         size={80}
         fallback={<ImagePlus aria-hidden="true" />}
@@ -30,12 +36,12 @@ export default function PhotoUploadField({
           icon={<ImagePlus size={17} />}
           accept={PHOTO_ACCEPT}
           disabled={uploading}
-          onFiles={(files) => onUpload(files?.[0])}
+          onFiles={(files) => onSelect(files?.[0])}
         >
-          {uploading ? "Uploading..." : photoUrl ? "Change photo" : "Upload photo"}
+          {uploading ? "Uploading..." : shown ? "Change photo" : "Select photo"}
         </FileInputButton>
 
-        {photoUrl && (
+        {shown && (
           <button
             type="button"
             onClick={onRemove}
@@ -44,7 +50,9 @@ export default function PhotoUploadField({
             Remove
           </button>
         )}
-        <p className="mt-2 text-xs text-gray-500">{PHOTO_UPLOAD.hint}</p>
+        <p className="mt-2 text-xs text-gray-500">
+          {pendingPreviewUrl ? "Selected. It will be uploaded when you submit." : PHOTO_UPLOAD.hint}
+        </p>
       </div>
     </div>
   );
