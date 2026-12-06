@@ -1,5 +1,7 @@
 import User from "../models/User";
 import { AppError } from "../utils/AppError";
+import type { IUser } from "../models/User";
+import type { ProfileInput } from "../validators/profile.validator";
 import type { CreateMemberInput } from "../validators/admin.validator";
 import { generateMembershipId } from "./membership.service";
 
@@ -30,6 +32,7 @@ export async function createApprovedMember(input: CreateMemberInput) {
       status: "APPROVED",
       uniqueUserId,
       approvedAt: new Date(),
+      profileUpdatedAt: new Date(),
     });
   } catch (error) {
     // Two admins adding the same mobile number at once: the unique index decides.
@@ -51,4 +54,30 @@ export function findOrCreateUserByMobile(mobileNumber: string) {
 export async function isEmailTakenByAnotherUser(email: string, userId: string): Promise<boolean> {
   const existing = await User.findOne({ email, _id: { $ne: userId } }).select("_id").lean();
   return existing !== null;
+}
+
+const sameList = (a: readonly string[] = [], b: readonly string[] = []) =>
+  a.length === b.length && a.every((item, index) => item === b[index]);
+
+/**
+ * True when `input` would change any editable profile detail. Used so
+ * "Last updated" only moves when the member actually changed something,
+ * not when they press Save without edits.
+ */
+export function hasProfileChanges(user: IUser, input: ProfileInput): boolean {
+  const address = user.address;
+
+  return (
+    (user.fullName ?? "") !== input.fullName ||
+    (user.email ?? "") !== input.email ||
+    user.dateOfBirth?.getTime() !== input.dateOfBirth.getTime() ||
+    user.gender !== input.gender ||
+    (user.profilePhoto ?? "") !== input.profilePhoto ||
+    !sameList(user.documents, input.documents) ||
+    (address?.addressLine ?? "") !== input.address.addressLine ||
+    (address?.city ?? "") !== input.address.city ||
+    (address?.state ?? "") !== input.address.state ||
+    (address?.country ?? "") !== input.address.country ||
+    (address?.pincode ?? "") !== input.address.pincode
+  );
 }

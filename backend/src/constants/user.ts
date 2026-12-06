@@ -22,6 +22,7 @@ export const FIELD_LIMITS = {
   state: 100,
   country: 100,
   pincode: 20,
+  oldMembershipNumber: 30,
   url: 2048,
   maxDocuments: 20,
   rejectionReason: 1000,
