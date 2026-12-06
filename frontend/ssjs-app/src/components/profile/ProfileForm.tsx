@@ -112,6 +112,7 @@ export default function ProfileForm({
             fullName: validation.errorFor("fullName"),
             email: validation.errorFor("email"),
             dateOfBirth: validation.errorFor("dateOfBirth"),
+            gender: validation.errorFor("gender"),
           }}
           onBlurField={validation.touch}
         />

@@ -9,7 +9,9 @@ interface MobileNumberFieldProps {
   /** Full number in international form, e.g. "+919876543210" (or just "+91"). */
   value: string;
   /** Receives the full international value, always starting with +91. */
-  onValueChange: (value: string) => void;
+  onValueChange?: (value: string) => void;
+  /** Shows the number but cannot be edited (e.g. the number a user signed in with). */
+  readOnly?: boolean;
   onBlur?: () => void;
   error?: string;
   hint?: string;
@@ -18,6 +20,8 @@ interface MobileNumberFieldProps {
   id?: string;
   className?: string;
 }
+
+const READONLY_STYLE: React.CSSProperties = { background: "#f3f4f6", color: "#4b5563", cursor: "default" };
 
 const PREFIX_STYLE: React.CSSProperties = {
   display: "flex",
@@ -43,6 +47,7 @@ export default function MobileNumberField({
   label = "Mobile number",
   value,
   onValueChange,
+  readOnly = false,
   onBlur,
   error,
   hint = "Enter your 10-digit mobile number.",
@@ -53,6 +58,8 @@ export default function MobileNumberField({
 }: MobileNumberFieldProps) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
+  // A number from another country (older accounts) is shown as-is, without the +91 box.
+  const foreign = readOnly && value !== "" && !value.startsWith(DEFAULT_COUNTRY_CODE);
 
   return (
     <FormField
@@ -64,27 +71,30 @@ export default function MobileNumberField({
       className={className}
     >
       <div className="flex items-stretch gap-2">
-        <div style={PREFIX_STYLE} aria-label="Country code +91, India">
-          <IndiaFlag />
-          <span>{DEFAULT_COUNTRY_CODE}</span>
-        </div>
+        {!foreign && (
+          <div style={PREFIX_STYLE} aria-label="Country code +91, India">
+            <IndiaFlag />
+            <span>{DEFAULT_COUNTRY_CODE}</span>
+          </div>
+        )}
         <input
           id={inputId}
           type="tel"
           inputMode="numeric"
           autoComplete="tel-national"
           placeholder="98765 43210"
-          value={toNationalDigits(value)}
+          value={foreign ? value : toNationalDigits(value)}
           disabled={disabled}
+          readOnly={readOnly}
           required={required}
           aria-required={required || undefined}
           aria-invalid={error ? true : undefined}
           aria-describedby={error || hint ? describedById(inputId) : undefined}
-          style={error ? INVALID_STYLE : undefined}
+          style={error ? INVALID_STYLE : readOnly ? READONLY_STYLE : undefined}
           className={cn("input h-11 min-w-0 flex-1 text-base")}
           onBlur={onBlur}
           onChange={(event) =>
-            onValueChange(DEFAULT_COUNTRY_CODE + toNationalDigits(event.target.value))
+            onValueChange?.(DEFAULT_COUNTRY_CODE + toNationalDigits(event.target.value))
           }
         />
       </div>

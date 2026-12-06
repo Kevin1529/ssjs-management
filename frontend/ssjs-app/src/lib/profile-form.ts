@@ -14,7 +14,7 @@ export const EMPTY_PROFILE_FORM: ProfilePayload = {
   fullName: "",
   email: "",
   dateOfBirth: "",
-  gender: "MALE",
+  gender: "",
   address: {
     addressLine: "",
     city: "",
@@ -34,7 +34,8 @@ export function profileToForm(user?: User | null): ProfilePayload {
     fullName: user.fullName || "",
     email: user.email || "",
     dateOfBirth: user.dateOfBirth ? user.dateOfBirth.slice(0, 10) : "",
-    gender: user.gender || "MALE",
+    // Older records may hold a value that is no longer offered; ask again.
+    gender: user.gender === "MALE" || user.gender === "FEMALE" ? user.gender : "",
     address: {
       addressLine: user.address?.addressLine || "",
       city: user.address?.city || "",
@@ -56,6 +57,7 @@ export type ProfileFieldKey =
   | "fullName"
   | "email"
   | "dateOfBirth"
+  | "gender"
   | "addressLine"
   | "city"
   | "state"
@@ -70,6 +72,7 @@ export function validateProfileFields(form: ProfilePayload): FieldErrors<Profile
     fullName: validateFullName(form.fullName),
     email: validateEmail(form.email),
     dateOfBirth: validateDateOfBirth(form.dateOfBirth),
+    gender: form.gender ? undefined : "Please select a gender.",
     addressLine: validateTextRequired(addressLine, "Address", 300),
     city: validateTextRequired(city, "City", 100),
     state: validateTextRequired(state, "State", 100),

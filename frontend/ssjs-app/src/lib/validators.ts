@@ -39,9 +39,7 @@ export function validateMobile(value: string) {
   if (!mobile || mobile === DEFAULT_COUNTRY_CODE) return "Mobile number is required.";
   if (mobile.startsWith(DEFAULT_COUNTRY_CODE)) {
     const national = mobile.slice(DEFAULT_COUNTRY_CODE.length);
-    if (!/^[6-9]\d{9}$/.test(national)) {
-      return "Enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9.";
-    }
+    if (!/^\d{10}$/.test(national)) return "Enter a valid 10-digit mobile number.";
   }
   if (!isValidMobileNumber(mobile)) {
     return "Enter a valid mobile number with country code, e.g. +919876543210.";

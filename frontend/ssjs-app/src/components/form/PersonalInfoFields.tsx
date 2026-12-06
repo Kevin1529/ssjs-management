@@ -5,6 +5,7 @@ import FullNameField from "./FullNameField";
 import GenderField from "./GenderField";
 
 type TextKey = "fullName" | "email" | "dateOfBirth";
+type ErrorKey = TextKey | "gender";
 
 interface PersonalInfoFieldsProps {
   values: Pick<ProfilePayload, "fullName" | "email" | "dateOfBirth" | "gender">;
@@ -13,8 +14,8 @@ interface PersonalInfoFieldsProps {
     gender: (value: ProfilePayload["gender"]) => void;
   };
   /** Visible error per field. */
-  errors?: Partial<Record<TextKey, string>>;
-  onBlurField?: (field: TextKey) => void;
+  errors?: Partial<Record<ErrorKey, string>>;
+  onBlurField?: (field: ErrorKey) => void;
 }
 
 export default function PersonalInfoFields({
@@ -37,7 +38,13 @@ export default function PersonalInfoFields({
       <FullNameField {...bind("fullName")} />
       <EmailField placeholder="you@example.com" {...bind("email")} />
       <DateOfBirthField {...bind("dateOfBirth")} />
-      <GenderField value={values.gender} onChange={onChange.gender} />
+      <GenderField
+        required
+        value={values.gender}
+        onChange={onChange.gender}
+        error={errors?.gender}
+        onBlur={() => onBlurField?.("gender")}
+      />
     </div>
   );
 }
