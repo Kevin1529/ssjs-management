@@ -16,6 +16,11 @@ export interface ProfileInput {
   };
   profilePhoto: string;
   documents: string[];
+  /**
+   * Number from the previous membership system. Required when a profile is
+   * created and never accepted afterwards (undefined in "update" mode).
+   */
+  oldMembershipNumber?: string;
 }
 
 /**
@@ -53,6 +58,13 @@ function readProfilePhoto(value: unknown): string | null {
   return isHttpUrl(value, FIELD_LIMITS.url) ? value : null;
 }
 
+const OLD_MEMBERSHIP_PATTERN = /^[A-Za-z0-9][A-Za-z0-9/\-\s]*$/;
+
+function readOldMembershipNumber(value: unknown): string | null {
+  const text = readText(value, FIELD_LIMITS.oldMembershipNumber);
+  return text && OLD_MEMBERSHIP_PATTERN.test(text) ? text : null;
+}
+
 /** Validates and normalises a profile request body, or throws a 400 AppError. */
 export function parseProfileInput(body: unknown, mode: ProfileMode): ProfileInput {
   const data = isRecord(body) ? body : {};
@@ -70,6 +82,8 @@ export function parseProfileInput(body: unknown, mode: ProfileMode): ProfileInpu
   };
   const documents = readDocuments(data.documents, mode);
   const profilePhoto = readProfilePhoto(data.profilePhoto);
+  const oldMembershipNumber =
+    mode === "create" ? readOldMembershipNumber(data.oldMembershipNumber) : undefined;
 
   if (
     !fullName ||
@@ -81,6 +95,10 @@ export function parseProfileInput(body: unknown, mode: ProfileMode): ProfileInpu
     profilePhoto === null
   ) {
     throw invalid();
+  }
+
+  if (mode === "create" && oldMembershipNumber === null) {
+    throw AppError.badRequest("Please enter a valid old membership number");
   }
 
   if (!isValidEmail(email)) throw AppError.badRequest("Invalid email address");
@@ -100,5 +118,6 @@ export function parseProfileInput(body: unknown, mode: ProfileMode): ProfileInpu
     address: address as ProfileInput["address"],
     profilePhoto,
     documents,
+    ...(oldMembershipNumber ? { oldMembershipNumber } : {}),
   };
 }

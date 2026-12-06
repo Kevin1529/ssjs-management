@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import type { UploadType } from "../constants/upload";
 import User from "../models/User";
-import { isEmailTakenByAnotherUser } from "../services/user.service";
+import { hasProfileChanges, isEmailTakenByAnotherUser } from "../services/user.service";
 import { assertValidUpload, buildFileUrl } from "../services/upload.service";
 import type { AuthRequest } from "../types/requests";
 import { AppError } from "../utils/AppError";
@@ -33,6 +33,12 @@ export const createProfile = asyncHandler<AuthRequest>(async (req, res) => {
   user.address = input.address;
   user.profilePhoto = input.profilePhoto;
   user.documents = input.documents;
+  // The old membership number is set once and then locked (a rejected member
+  // who re-submits keeps the number they first gave).
+  if (!user.oldMembershipNumber && input.oldMembershipNumber) {
+    user.oldMembershipNumber = input.oldMembershipNumber;
+  }
+  user.profileUpdatedAt = new Date();
 
   // Submit profile for admin approval
   user.status = "PENDING_APPROVAL";
@@ -71,19 +77,25 @@ export const updateApprovedProfile = asyncHandler<AuthRequest>(async (req, res) 
     throw AppError.conflict("This email address is already used by another member");
   }
 
-  user.fullName = input.fullName;
-  user.email = input.email;
-  user.dateOfBirth = input.dateOfBirth;
-  user.gender = input.gender;
-  user.address = input.address;
-  user.profilePhoto = input.profilePhoto;
-  user.documents = input.documents;
+  // Saving with no real change must not move "Last updated".
+  const changed = hasProfileChanges(user, input);
 
-  await user.save();
+  if (changed) {
+    user.fullName = input.fullName;
+    user.email = input.email;
+    user.dateOfBirth = input.dateOfBirth;
+    user.gender = input.gender;
+    user.address = input.address;
+    user.profilePhoto = input.profilePhoto;
+    user.documents = input.documents;
+    user.profileUpdatedAt = new Date();
+
+    await user.save();
+  }
 
   res.status(200).json({
     success: true,
-    message: "Your profile has been updated successfully",
+    message: changed ? "Your profile has been updated successfully" : "No changes to save",
     profile: user,
   });
 }, "Unable to update your profile");

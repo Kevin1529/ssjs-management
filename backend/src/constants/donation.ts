@@ -53,7 +53,7 @@ export const CATEGORY_LIMITS = {
 
 export const DONATION_LIMITS = {
   /** Minimum per selected category, in whole rupees. */
-  minAmount: 500,
+  minAmount: 100,
   /** Sanity ceiling per category; guards against typos and overflow. */
   maxAmount: 10_000_000,
   fullName: { min: 2, max: 100 },

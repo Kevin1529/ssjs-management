@@ -1,10 +1,15 @@
 import CategoryName from "@/components/ui/CategoryName";
-import { cn } from "@/lib/cn";
+import { useState } from "react";
+import { X } from "lucide-react";
+import SelectField from "@/components/form/SelectField";
 import TextField from "@/components/form/TextField";
-import { amountErrorKey, type DonationFormErrors, type DonationFormValues } from "@/lib/donation-form";
+import {
+  amountErrorKey,
+  type DonationFormErrors,
+  type DonationFormValues,
+} from "@/lib/donation-form";
 import { formatRupees } from "@/lib/format";
 import type { DonationConfig } from "@/types/donation";
-import { Field } from "./FieldError";
 
 interface Props {
   config: DonationConfig;
@@ -27,50 +32,136 @@ export default function DonationCategoriesSection({
   onAmountChange,
   onOtherDescriptionChange,
 }: Props) {
+  // Gentle hint (not an error) when the donor picks a cause they already added.
+  const [notice, setNotice] = useState("");
+
+  const selectedCategories = values.selected
+    .map((code) => config.categories.find((category) => category.code === code))
+    .filter((category): category is DonationConfig["categories"][number] =>
+      Boolean(category),
+    );
+  // Every cause stays in the list; ones already added are marked, not hidden.
+  const options = config.categories.map((category) => {
+    const name = category.labelGu
+      ? `${category.label} — ${category.labelGu}`
+      : category.label;
+    return {
+      value: category.code,
+      label: values.selected.includes(category.code) ? `${name} (added)` : name,
+    };
+  });
+
+  const focusAmount = (code: string) => {
+    window.setTimeout(
+      () => document.getElementById(`donation-amount-${code}`)?.focus(),
+      50,
+    );
+  };
+
+  const addCategory = (code: string) => {
+    const existing = config.categories.find(
+      (category) => category.code === code,
+    );
+
+    if (values.selected.includes(code)) {
+      // Never add twice: point the donor at the amount they can still change.
+      setNotice(
+        `${existing?.label ?? "This cause"} is already added. You can enter or change its amount below.`,
+      );
+      focusAmount(code);
+      return;
+    }
+
+    setNotice("");
+    onToggle(code);
+    focusAmount(code);
+  };
+
+  const removeCategory = (code: string) => {
+    setNotice("");
+    onToggle(code);
+    onAmountChange(code, "");
+  };
+
   return (
     <div>
       <p className="mb-4 text-sm text-gray-500">
-        Choose one or more causes. Minimum donation per cause is {formatRupees(config.minAmount)}.
+        Add one or more causes. Minimum donation per cause is{" "}
+        {formatRupees(config.minAmount)}.
       </p>
 
-      <ul className="space-y-3">
-        {config.categories.map((category) => {
-          const checked = values.selected.includes(category.code);
-          const amountText = values.amounts[category.code] ?? "";
-          const amountId = `donation-amount-${category.code}`;
-          // Show amount problems as the donor types, not only after pressing submit.
-          const error =
-            checked && (showErrors || amountText !== "")
-              ? errors[amountErrorKey(category.code)]
-              : undefined;
-          const otherDescriptionError =
-            checked &&
-            category.requiresDescription &&
-            (showErrors || values.otherDescription !== "")
-              ? errors.otherDescription
-              : undefined;
+      <SelectField
+        label="Add a cause"
+        required
+        value=""
+        placeholder="Select a cause to add…"
+        options={options}
+        onChange={addCategory}
+        error={showErrors && errors.categories ? errors.categories : undefined}
+      />
 
-          return (
-            <li
-              key={category.code}
-              className={cn(
-                "rounded-xl border p-4 transition",
-                checked ? "border-brand-accent bg-brand-tint/60" : "border-line bg-white",
-              )}
-            >
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <label className="flex cursor-pointer items-center gap-3 text-sm font-medium text-ink-strong">
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => onToggle(category.code)}
-                    className="h-5 w-5 rounded border-line accent-brand"
+      {notice && (
+        <p
+          role="status"
+          className="mt-2 text-sm text-brand"
+        >
+          {notice}
+        </p>
+      )}
+
+      {selectedCategories.length === 0 ? (
+        <p className="mt-4 rounded-xl border border-dashed border-line px-4 py-6 text-center text-sm text-gray-500">
+          No cause selected yet. Choose one from the list above.
+        </p>
+      ) : (
+        <ul
+          className="mt-4 space-y-3"
+          aria-label="Selected causes"
+        >
+          {selectedCategories.map((category) => {
+            const amountText = values.amounts[category.code] ?? "";
+            const amountId = `donation-amount-${category.code}`;
+            // Show amount problems as the donor types, not only after pressing submit.
+            const error =
+              showErrors || amountText !== ""
+                ? errors[amountErrorKey(category.code)]
+                : undefined;
+            const otherDescriptionError =
+              category.requiresDescription &&
+              (showErrors || values.otherDescription !== "")
+                ? errors.otherDescription
+                : undefined;
+
+            return (
+              <li
+                key={category.code}
+                className="rounded-xl border border-brand-accent bg-brand-tint/60 p-4"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <CategoryName
+                    className="min-w-0 text-sm font-medium text-ink-strong"
+                    label={category.label}
+                    labelGu={category.labelGu}
                   />
-                  <CategoryName label={category.label} labelGu={category.labelGu} />
-                </label>
+                  <button
+                    type="button"
+                    onClick={() => removeCategory(category.code)}
+                    aria-label={`Remove ${category.label}`}
+                    title="Remove"
+                    className="shrink-0 rounded-lg p-2 text-gray-500 transition hover:bg-white hover:text-red-600"
+                  >
+                    <X
+                      size={18}
+                      aria-hidden="true"
+                    />
+                  </button>
+                </div>
 
-                <div className="sm:w-56">
-                  <label htmlFor={amountId} className="sr-only">
+                <div className="mt-3">
+                  <label
+                    htmlFor={amountId}
+                    className="sr-only"
+                  >
                     {category.label} amount in rupees
                   </label>
                   <div className="relative">
@@ -84,45 +175,44 @@ export default function DonationCategoriesSection({
                       id={amountId}
                       inputMode="numeric"
                       autoComplete="off"
-                      disabled={!checked}
                       value={amountText}
-                      onChange={(event) => onAmountChange(category.code, event.target.value)}
-                      placeholder={checked ? `Min ${config.minAmount}` : "Amount"}
+                      onChange={(event) =>
+                        onAmountChange(category.code, event.target.value)
+                      }
+                      placeholder={`Amount (min ${config.minAmount})`}
                       aria-invalid={Boolean(error)}
                       style={error ? { borderColor: "#dc2626" } : undefined}
-                      className="input pl-8 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="input pl-8"
                     />
                   </div>
+                  {error && (
+                    <p
+                      role="alert"
+                      className="mt-2 text-xs text-red-600"
+                    >
+                      {error}
+                    </p>
+                  )}
                 </div>
-              </div>
 
-              {checked && category.requiresDescription && (
-                <div className="mt-4">
-                  <TextField
-                    label="What would you like to support?"
-                    error={otherDescriptionError}
-                    value={values.otherDescription}
-                    maxLength={config.otherDescriptionMaxLength}
-                    onChange={(event) => onOtherDescriptionChange(event.target.value)}
-                    required
-                  />
-                </div>
-              )}
-
-              {error && (
-                <p role="alert" className="mt-2 text-xs text-red-600 sm:text-right">
-                  {error}
-                </p>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-
-      {showErrors && errors.categories && (
-        <p role="alert" className="mt-3 text-xs text-red-600">
-          {errors.categories}
-        </p>
+                {category.requiresDescription && (
+                  <div className="mt-4">
+                    <TextField
+                      label="What would you like to support?"
+                      error={otherDescriptionError}
+                      value={values.otherDescription}
+                      maxLength={config.otherDescriptionMaxLength}
+                      onChange={(event) =>
+                        onOtherDescriptionChange(event.target.value)
+                      }
+                      required
+                    />
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       )}
 
       <div
@@ -130,7 +220,10 @@ export default function DonationCategoriesSection({
         aria-live="polite"
       >
         <span className="text-sm font-medium">Total donation</span>
-        <span className="text-2xl font-semibold" data-testid="donation-total">
+        <span
+          className="text-2xl font-semibold"
+          data-testid="donation-total"
+        >
           {formatRupees(total)}
         </span>
       </div>

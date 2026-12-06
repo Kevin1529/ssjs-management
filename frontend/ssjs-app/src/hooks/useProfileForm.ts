@@ -3,9 +3,10 @@
 import { useCallback, useState } from "react";
 import { useFormValidation } from "@/hooks/useFormValidation";
 import { getErrorMessage } from "@/lib/errors";
-import { normalizeProfile, validateProfileFields } from "@/lib/profile-form";
+import { normalizeProfile, validateProfileFields, type ProfileFieldKey } from "@/lib/profile-form";
 import { validateDocuments, validatePhoto } from "@/lib/upload-rules";
 import { userService, type UploadResponse } from "@/services/user.service";
+import type { FieldErrors } from "@/lib/validators";
 import type { ProfilePayload, UploadType, UserAddress } from "@/types/user";
 
 /** A file the user picked but has not submitted yet, with a local preview URL. */
@@ -19,7 +20,7 @@ const releasePending = (item?: PendingFile | null) => {
   if (item) URL.revokeObjectURL(item.previewUrl);
 };
 
-type TextField = "fullName" | "email" | "dateOfBirth" | "gender";
+type TextField = "fullName" | "email" | "dateOfBirth" | "gender" | "oldMembershipNumber";
 
 /** Uploads one file and resolves with its URL. Differs between member and admin sessions. */
 export type UploadFile = (file: File, type: UploadType) => Promise<UploadResponse>;
@@ -32,13 +33,15 @@ export type UploadFile = (file: File, type: UploadType) => Promise<UploadRespons
 export function useProfileForm(
   initialValues: ProfilePayload,
   uploadFile: UploadFile = userService.uploadFile,
+  /** Stable reference. Defaults to the "creating a profile" rules. */
+  validate: (form: ProfilePayload) => FieldErrors<ProfileFieldKey> = validateProfileFields,
 ) {
   const [form, setForm] = useState(initialValues);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-  const validation = useFormValidation(form, validateProfileFields);
+  const validation = useFormValidation(form, validate);
   const resetValidation = validation.reset;
 
   const setField = useCallback(

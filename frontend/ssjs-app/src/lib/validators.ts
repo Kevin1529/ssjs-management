@@ -91,6 +91,18 @@ export function validateTextRequired(value: string, label: string, limit: number
   return required(value, label) ?? maxLength(value, limit, label);
 }
 
+const OLD_MEMBERSHIP_PATTERN = /^[A-Za-z0-9][A-Za-z0-9/\-\s]*$/;
+
+export function validateOldMembershipNumber(value: string) {
+  const number = value.trim();
+  if (!number) return "Old membership number is required.";
+  if (number.length > 30) return "Old membership number must be 30 characters or fewer.";
+  if (!OLD_MEMBERSHIP_PATTERN.test(number)) {
+    return "Use only letters, numbers, spaces, / or - in the old membership number.";
+  }
+  return undefined;
+}
+
 export function validateRejectionReason(value: string, limit = 1000) {
   return required(value, "Reason") ?? maxLength(value, limit, "Reason");
 }

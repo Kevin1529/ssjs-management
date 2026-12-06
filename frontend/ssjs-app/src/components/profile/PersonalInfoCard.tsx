@@ -19,6 +19,7 @@ export default function PersonalInfoCard({ user, variant = "member" }: PersonalI
     { label: "Full name", value: user.fullName, icon: icon(UserRound) },
     { label: "Email address", value: user.email, icon: icon(Mail) },
     { label: "Mobile number", value: user.mobileNumber, icon: icon(Phone) },
+    { label: "Old membership number", value: user.oldMembershipNumber, icon: icon(UserRound) },
     { label: "Date of birth", value: formatDate(user.dateOfBirth), icon: icon(CalendarDays) },
     { label: "Gender", value: capitalize(user.gender), icon: icon(UserRound) },
   ];
@@ -28,7 +29,7 @@ export default function PersonalInfoCard({ user, variant = "member" }: PersonalI
   }
 
   rows.push(
-    { label: "Last updated", value: formatDateTime(user.updatedAt), icon: icon(CalendarDays) },
+    { label: "Last updated", value: formatDateTime(user.profileUpdatedAt ?? user.createdAt), icon: icon(CalendarDays) },
     {
       label: admin ? "Created on" : "Submitted",
       value: formatDateTime(user.createdAt),

@@ -2,13 +2,19 @@ import type { ProfilePayload } from "@/types/user";
 import DateOfBirthField from "./DateOfBirthField";
 import EmailField from "./EmailField";
 import FullNameField from "./FullNameField";
+import TextField from "./TextField";
 import GenderField from "./GenderField";
 
-type TextKey = "fullName" | "email" | "dateOfBirth";
+type TextKey = "fullName" | "email" | "dateOfBirth" | "oldMembershipNumber";
 type ErrorKey = TextKey | "gender";
 
 interface PersonalInfoFieldsProps {
-  values: Pick<ProfilePayload, "fullName" | "email" | "dateOfBirth" | "gender">;
+  values: Pick<
+    ProfilePayload,
+    "fullName" | "email" | "dateOfBirth" | "gender" | "oldMembershipNumber"
+  >;
+  /** The old membership number cannot be changed (shown read-only). */
+  oldMembershipLocked?: boolean;
   onChange: {
     text: (field: TextKey, value: string) => void;
     gender: (value: ProfilePayload["gender"]) => void;
@@ -21,6 +27,7 @@ interface PersonalInfoFieldsProps {
 export default function PersonalInfoFields({
   values,
   onChange,
+  oldMembershipLocked = false,
   errors,
   onBlurField,
 }: PersonalInfoFieldsProps) {
@@ -35,6 +42,20 @@ export default function PersonalInfoFields({
 
   return (
     <div className="grid gap-5 sm:grid-cols-2">
+      <TextField
+        {...bind("oldMembershipNumber")}
+        label="Old membership number"
+        required={!oldMembershipLocked}
+        readOnly={oldMembershipLocked}
+        className="sm:col-span-2"
+        maxLength={30}
+        placeholder={oldMembershipLocked ? "Not on record" : "Enter your previous membership number"}
+        hint={
+          oldMembershipLocked
+            ? "This number cannot be changed."
+            : "Your membership number from the previous system. It cannot be changed after you submit."
+        }
+      />
       <FullNameField {...bind("fullName")} />
       <EmailField placeholder="you@example.com" {...bind("email")} />
       <DateOfBirthField {...bind("dateOfBirth")} />

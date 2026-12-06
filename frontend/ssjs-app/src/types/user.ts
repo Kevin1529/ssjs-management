@@ -32,6 +32,10 @@ export interface User {
   approvedAt?: string;
   createdAt?: string;
   updatedAt?: string;
+  /** Membership number from the previous system; set once, never edited. */
+  oldMembershipNumber?: string;
+  /** When profile details last changed (unlike updatedAt, ignores status/login changes). */
+  profileUpdatedAt?: string;
 }
 
 export interface ProfilePayload {
@@ -43,4 +47,6 @@ export interface ProfilePayload {
   address: UserAddress;
   profilePhoto: string;
   documents: string[];
+  /** Required when creating a profile; read-only afterwards. */
+  oldMembershipNumber: string;
 }

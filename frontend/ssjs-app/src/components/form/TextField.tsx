@@ -2,6 +2,8 @@ import { useId } from "react";
 import { cn } from "@/lib/cn";
 import FormField, { describedById, INVALID_STYLE } from "./FormField";
 
+const READONLY_STYLE: React.CSSProperties = { background: "#f3f4f6", color: "#4b5563", cursor: "default" };
+
 export interface TextFieldProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "className"> {
   label: string;
@@ -24,6 +26,7 @@ export default function TextField({
   inputClassName,
   id,
   required,
+  readOnly,
   style,
   ...inputProps
 }: TextFieldProps) {
@@ -47,7 +50,8 @@ export default function TextField({
         aria-required={required || undefined}
         aria-invalid={error ? true : undefined}
         aria-describedby={error || hint ? describedById(inputId) : undefined}
-        style={error ? { ...style, ...INVALID_STYLE } : style}
+        readOnly={readOnly}
+        style={error ? { ...style, ...INVALID_STYLE } : readOnly ? { ...READONLY_STYLE, ...style } : style}
         {...inputProps}
       />
     </FormField>

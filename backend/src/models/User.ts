@@ -20,6 +20,10 @@ export interface IUser extends Document {
   uniqueUserId?: string;
   rejectionReason?: string;
   approvedAt?: Date;
+  /** Membership number from the previous system. Set once, never edited. */
+  oldMembershipNumber?: string;
+  /** When the member's profile details last changed (not status/login changes). */
+  profileUpdatedAt?: Date;
 }
 
 const UserSchema = new Schema<IUser>(
@@ -78,7 +82,14 @@ const UserSchema = new Schema<IUser>(
 
     rejectionReason: String,
 
-    approvedAt: Date
+    approvedAt: Date,
+
+    oldMembershipNumber: {
+      type: String,
+      trim: true
+    },
+
+    profileUpdatedAt: Date
   },
   {
     timestamps: true

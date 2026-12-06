@@ -12,6 +12,7 @@ import Button from "@/components/ui/Button";
 import ButtonLink from "@/components/ui/ButtonLink";
 import { useResetOnLeave } from "@/hooks/useResetOnLeave";
 import { useProfileForm, type UploadFile } from "@/hooks/useProfileForm";
+import { validateProfileFields, validateProfileFieldsOnEdit } from "@/lib/profile-form";
 import type { ProfilePayload } from "@/types/user";
 
 interface ProfileFormProps {
@@ -58,7 +59,14 @@ export default function ProfileForm({
   leadingSection,
   validateExtra,
 }: ProfileFormProps) {
-  const profile = useProfileForm(initialValues, uploadFile);
+  const profile = useProfileForm(
+    initialValues,
+    uploadFile,
+    variant === "edit" ? validateProfileFieldsOnEdit : validateProfileFields,
+  );
+  // Locked once a number exists on record (editing, or re-submitting after a rejection).
+  const oldMembershipLocked =
+    variant === "edit" || (variant === "create" && initialValues.oldMembershipNumber.trim() !== "");
   const { form, validation } = profile;
   const showSummary = validation.submitted && !validation.isValid && !profile.error;
   const redirectTimer = useRef<number | undefined>(undefined);
@@ -110,8 +118,10 @@ export default function ProfileForm({
       <FormSection title="Personal information">
         <PersonalInfoFields
           values={form}
+          oldMembershipLocked={oldMembershipLocked}
           onChange={{ text: profile.setField, gender: (value) => profile.setField("gender", value) }}
           errors={{
+            oldMembershipNumber: validation.errorFor("oldMembershipNumber"),
             fullName: validation.errorFor("fullName"),
             email: validation.errorFor("email"),
             dateOfBirth: validation.errorFor("dateOfBirth"),
