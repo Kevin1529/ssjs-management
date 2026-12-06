@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { UserRound } from "lucide-react";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import PendingApplicationItem from "@/components/admin/PendingApplicationItem";
+import { useResetOnLeave } from "@/hooks/useResetOnLeave";
 import RejectDialog from "@/components/admin/RejectDialog";
 import StatsGrid from "@/components/admin/StatsGrid";
 import SearchField from "@/components/form/SearchField";
@@ -36,6 +37,8 @@ export default function AdminDashboard() {
   };
 
   const closeReject = useCallback(() => setRejectTarget(null), []);
+
+  useResetOnLeave(closeReject);
 
   const confirmReject = async () => {
     if (!rejectTarget || !rejectionReason.trim()) return;

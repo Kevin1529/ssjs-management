@@ -6,6 +6,7 @@ import { HeartHandshake } from "lucide-react";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import DonationsFilters from "@/components/admin/donations/DonationsFilters";
 import DonationsTable from "@/components/admin/donations/DonationsTable";
+import { useResetOnLeave } from "@/hooks/useResetOnLeave";
 import RejectDialog from "@/components/admin/RejectDialog";
 import Alert from "@/components/ui/Alert";
 import EmptyState from "@/components/ui/EmptyState";
@@ -31,6 +32,8 @@ export default function DonationManagementPage() {
     setRejecting(null);
     setReason("");
   }, []);
+
+  useResetOnLeave(closeReject);
 
   const confirmReject = async () => {
     if (!rejecting) return;

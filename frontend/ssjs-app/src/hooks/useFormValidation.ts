@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FieldErrors } from "@/lib/validators";
 
 /**
@@ -56,6 +56,15 @@ export function useFormValidation<V, K extends string = string>(
     setTouched(new Set());
     setSubmitted(false);
   }, []);
+
+  // Leaving the page (even if Next keeps it alive) clears stale messages.
+  useEffect(
+    () => () => {
+      setTouched(new Set());
+      setSubmitted(false);
+    },
+    [],
+  );
 
   return {
     errors,

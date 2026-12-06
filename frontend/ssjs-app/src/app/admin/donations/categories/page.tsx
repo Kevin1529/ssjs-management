@@ -9,6 +9,7 @@ import Button from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
 import Spinner from "@/components/ui/Spinner";
 import TextField from "@/components/form/TextField";
+import { useResetOnLeave } from "@/hooks/useResetOnLeave";
 import { useConfirm } from "@/hooks/useConfirm";
 import { useDonationCategories } from "@/hooks/useDonationCategories";
 import { validateCategoryName } from "@/lib/validators";
@@ -19,6 +20,11 @@ export default function DonationCategoriesPage() {
   const [name, setName] = useState("");
   const [nameGu, setNameGu] = useState("");
   const [showErrors, setShowErrors] = useState(false);
+  useResetOnLeave(() => {
+    setName("");
+    setNameGu("");
+    setShowErrors(false);
+  });
   const nameError = showErrors ? validateCategoryName(name) : undefined;
 
   const working = data.busyId !== "";

@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { BadgeCheck, CheckCircle2, Clock3, ShieldAlert, XCircle } from "lucide-react";
+import { useResetOnLeave } from "@/hooks/useResetOnLeave";
 import RejectDialog from "@/components/admin/RejectDialog";
 import Button from "@/components/ui/Button";
 import { humanizeStatus } from "@/lib/format";
@@ -41,6 +42,8 @@ export default function ReviewPanel({ user, busy, onApprove, onReject }: ReviewP
     setRejectOpen(false);
     setReason("");
   }, []);
+
+  useResetOnLeave(closeDialog);
 
   const confirmReject = async () => {
     if (await onReject(reason)) closeDialog();

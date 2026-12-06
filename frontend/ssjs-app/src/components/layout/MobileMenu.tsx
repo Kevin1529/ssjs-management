@@ -36,7 +36,7 @@ export default function MobileMenu({
       id="mobile-mega-menu"
       aria-label="Mega menu"
       hidden={!open}
-      className="absolute left-0 right-0 top-full border-t border-line bg-white px-5 py-5 shadow-xl sm:px-8 md:hidden"
+      className="absolute left-0 right-0 top-full border-t border-line bg-white px-5 py-5 shadow-xl sm:px-8 lg:hidden"
     >
       <div className="mx-auto grid max-w-7xl gap-6 sm:grid-cols-2">
         <section>

@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import DonationFileButton from "@/components/admin/donations/DonationFileButton";
+import { useResetOnLeave } from "@/hooks/useResetOnLeave";
 import RejectDialog from "@/components/admin/RejectDialog";
 import Alert from "@/components/ui/Alert";
 import Button from "@/components/ui/Button";
@@ -51,6 +52,7 @@ function AdminDonationDetailsContent() {
     setRejectOpen(false);
     setReason("");
   }, []);
+  useResetOnLeave(closeReject);
 
   if (loading && !donation) return <LoadingScreen />;
 
@@ -68,6 +70,7 @@ function AdminDonationDetailsContent() {
   const pending = donation.status === "PENDING";
   const approved = donation.status === "APPROVED";
   const receiptExt = donation.receiptMimeType === "application/pdf" ? "pdf" : "img";
+
 
   const confirmReject = async () => {
     if (await review.reject(donation, reason)) closeReject();
