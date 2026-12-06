@@ -13,6 +13,8 @@ interface AdminNavLinkProps {
   /** Padding/gap classes, so the sidebar and the mobile menu can size the same link differently. */
   className: string;
   iconSize: number;
+  /** Icon-only rail: labels collapse (still available as a tooltip). */
+  collapsed?: boolean;
   onClick?: () => void;
 }
 
@@ -20,7 +22,7 @@ interface AdminNavLinkProps {
  * One admin navigation entry, shared by the desktop sidebar and the mobile menu.
  * Items with `children` (Donation Management) list their sub-pages while active.
  */
-export default function AdminNavLink({ item, active, className, iconSize, onClick }: AdminNavLinkProps) {
+export default function AdminNavLink({ item, active, className, iconSize, collapsed = false, onClick }: AdminNavLinkProps) {
   const pathname = usePathname();
   const Icon = item.icon;
   const children = "children" in item ? item.children : undefined;
@@ -38,18 +40,23 @@ export default function AdminNavLink({ item, active, className, iconSize, onClic
         href={item.href}
         aria-current={active && !children ? "page" : undefined}
         onClick={onClick}
+        title={collapsed ? item.label : undefined}
         className={cn(
           "flex items-center rounded-xl text-sm font-medium transition",
           className,
           active ? "bg-white/15 text-white" : "text-white/70 hover:bg-white/10 hover:text-white",
         )}
       >
-        <Icon size={iconSize} aria-hidden="true" />
-        {item.label}
+        <Icon size={iconSize} aria-hidden="true" className="shrink-0" />
+        <span className="admin-label">{item.label}</span>
       </Link>
 
       {children && active && (
-        <ul aria-label={`${item.label} sections`} className="ml-6 mt-1 space-y-1 border-l border-white/15 pl-3">
+        <ul
+          aria-label={`${item.label} sections`}
+          hidden={collapsed}
+          className="admin-sidebar-sub ml-6 mt-1 space-y-1 border-l border-white/15 pl-3"
+        >
           {children.map((child) => {
             const isCurrent = child.href === (activeChild ?? children[0].href);
             return (

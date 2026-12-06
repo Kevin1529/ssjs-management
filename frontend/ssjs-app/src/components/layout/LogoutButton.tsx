@@ -21,6 +21,8 @@ interface LogoutButtonProps {
   /** Overrides the default icon size. */
   iconSize?: number;
   role?: "menuitem";
+  /** Hide the text (icon-only), keeping it for screen readers. */
+  iconOnly?: boolean;
 }
 
 export default function LogoutButton({
@@ -29,21 +31,26 @@ export default function LogoutButton({
   loggingOut,
   iconSize = 16,
   role,
+  iconOnly = false,
 }: LogoutButtonProps) {
   return (
     <button
       type="button"
       role={role}
       onClick={onLogout}
+      title={iconOnly ? "Logout" : undefined}
       disabled={loggingOut}
       className={cn(
         "inline-flex items-center gap-2 transition disabled:opacity-60",
         variant === "menuItem" && "flex",
         styles[variant],
+        iconOnly && "px-0",
       )}
     >
       <LogOut size={iconSize} aria-hidden="true" />
-      {loggingOut ? "Logging out..." : "Logout"}
+      <span className={iconOnly ? "sr-only" : undefined}>
+        {loggingOut ? "Logging out..." : "Logout"}
+      </span>
     </button>
   );
 }
