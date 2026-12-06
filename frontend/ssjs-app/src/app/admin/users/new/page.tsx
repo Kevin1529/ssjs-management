@@ -90,9 +90,8 @@ export default function AddMemberPage() {
               required
               {...signIn.field("mobileNumber")}
               value={mobileNumber}
-              onChange={(event) => setMobileNumber(event.target.value)}
+              onValueChange={setMobileNumber}
               hint="The member signs in with this number using a one-time password."
-              inputClassName=""
             />
           </FormSection>
         }

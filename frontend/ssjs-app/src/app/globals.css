@@ -99,11 +99,59 @@ button:disabled { cursor: not-allowed; }
   flex-direction: column;
   width: 16rem;
   overflow: hidden;
+  transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.admin-content { min-width: 0; }
+.admin-content { min-width: 0; transition: padding-left 0.28s cubic-bezier(0.4, 0, 0.2, 1); }
 @media (min-width: 768px) {
   .admin-sidebar { display: flex; }
   .admin-content { padding-left: 16rem; }
+  .admin-sidebar[data-collapsed="true"] { width: 5.5rem; }
+  .admin-content[data-collapsed="true"] { padding-left: 5.5rem; }
+}
+
+/* Labels fade and slide out instead of snapping when the sidebar collapses. */
+.admin-label {
+  display: inline-block;
+  max-width: 14rem;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 1;
+  transition: max-width 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.18s ease;
+}
+.admin-sidebar[data-collapsed="true"] .admin-label { max-width: 0; opacity: 0; }
+
+/* Brand: only the round logo stays visible in the collapsed rail. */
+.admin-brand {
+  display: block;
+  overflow: hidden;
+  max-width: 14rem;
+  padding: 0.2rem; /* room for the logo ring, which would otherwise be clipped */
+  transition: max-width 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.admin-sidebar[data-collapsed="true"] .admin-brand { max-width: 3.75rem; }
+
+.admin-sidebar-sub {
+  overflow: hidden;
+  max-height: 12rem;
+  opacity: 1;
+  transition: max-height 0.28s ease, opacity 0.18s ease;
+}
+.admin-sidebar[data-collapsed="true"] .admin-sidebar-sub { max-height: 0; opacity: 0; }
+
+/* Centre the icons in the collapsed rail (gap/padding would push them off-centre). */
+.admin-sidebar[data-collapsed="true"] nav > div > a,
+.admin-sidebar[data-collapsed="true"] .admin-toggle {
+  justify-content: center;
+  gap: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.admin-toggle svg { transition: transform 0.28s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar, .admin-content, .admin-label, .admin-brand, .admin-sidebar-sub,
+  .admin-toggle svg { transition: none; }
 }
 
 /* Profile photo viewer (plain CSS so it never depends on regenerated Tailwind output). */

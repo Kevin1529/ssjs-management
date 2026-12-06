@@ -38,7 +38,8 @@ export interface ProfilePayload {
   fullName: string;
   email: string;
   dateOfBirth: string;
-  gender: Gender;
+  /** Empty until the user picks one; the form will not submit without it. */
+  gender: Gender | "";
   address: UserAddress;
   profilePhoto: string;
   documents: string[];

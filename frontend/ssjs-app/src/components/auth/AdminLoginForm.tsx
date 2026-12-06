@@ -9,6 +9,7 @@ import Alert from "@/components/ui/Alert";
 import Button from "@/components/ui/Button";
 import { setActiveRole } from "@/lib/active-role";
 import { getErrorMessage } from "@/lib/errors";
+import { useResetOnLeave } from "@/hooks/useResetOnLeave";
 import { useFormValidation } from "@/hooks/useFormValidation";
 import { compact, validateEmail, validatePassword, type FieldErrors } from "@/lib/validators";
 import { adminService } from "@/services/admin.service";
@@ -25,6 +26,13 @@ export default function AdminLoginForm() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  useResetOnLeave(() => {
+    setEmail("");
+    setPassword("");
+    setError("");
+    setLoading(false);
+  });
 
   const values = useMemo(() => ({ email, password }), [email, password]);
   const validation = useFormValidation(values, validateLogin);

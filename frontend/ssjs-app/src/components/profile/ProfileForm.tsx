@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { ArrowRight, Save, UserPlus } from "lucide-react";
 import AddressFields from "@/components/form/AddressFields";
 import DocumentsUploadField from "@/components/form/DocumentsUploadField";
@@ -10,6 +10,7 @@ import PhotoUploadField from "@/components/form/PhotoUploadField";
 import Alert from "@/components/ui/Alert";
 import Button from "@/components/ui/Button";
 import ButtonLink from "@/components/ui/ButtonLink";
+import { useResetOnLeave } from "@/hooks/useResetOnLeave";
 import { useProfileForm, type UploadFile } from "@/hooks/useProfileForm";
 import type { ProfilePayload } from "@/types/user";
 
@@ -63,16 +64,12 @@ export default function ProfileForm({
   const redirectTimer = useRef<number | undefined>(undefined);
   const action = variant === "create" ? null : ACTION_COPY[variant];
 
-  // "add" starts blank every time it is shown. Next can keep a hidden page's
-  // state alive when you navigate away, so reset on leave, not just on unmount.
-  const { resetAll } = profile;
-  useEffect(
-    () => () => {
-      window.clearTimeout(redirectTimer.current);
-      if (variant === "add") resetAll();
-    },
-    [variant, resetAll],
-  );
+  // Unsaved input never survives leaving the page. Next can keep a hidden
+  // page's state alive, so this runs on leave, not only on unmount.
+  useResetOnLeave(() => {
+    window.clearTimeout(redirectTimer.current);
+    profile.resetAll();
+  });
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -112,6 +109,7 @@ export default function ProfileForm({
             fullName: validation.errorFor("fullName"),
             email: validation.errorFor("email"),
             dateOfBirth: validation.errorFor("dateOfBirth"),
+            gender: validation.errorFor("gender"),
           }}
           onBlurField={validation.touch}
         />

@@ -11,6 +11,7 @@ import {
   normalizeMobileNumber,
 } from "@/lib/phone";
 import { authService } from "@/services/auth.service";
+import { useResetOnLeave } from "@/hooks/useResetOnLeave";
 import { userService } from "@/services/user.service";
 
 export type LoginStep = "mobile" | "otp";
@@ -25,6 +26,15 @@ export function useOtpLogin() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+
+  useResetOnLeave(() => {
+    setStep("mobile");
+    setMobileNumber(DEFAULT_COUNTRY_CODE);
+    setOtp("");
+    setError("");
+    setMessage("");
+    setLoading(false);
+  });
 
   const reset = () => {
     setStep("mobile");

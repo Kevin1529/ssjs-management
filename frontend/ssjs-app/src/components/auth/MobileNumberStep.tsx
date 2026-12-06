@@ -44,7 +44,7 @@ export default function MobileNumberStep({
         required
         {...validation.field("mobileNumber")}
         value={mobileNumber}
-        onChange={(event) => onMobileNumberChange(event.target.value)}
+        onValueChange={onMobileNumberChange}
       />
 
       {error && <Alert plain>{error}</Alert>}

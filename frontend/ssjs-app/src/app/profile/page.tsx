@@ -1,6 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import FormSection from "@/components/form/FormSection";
+import MobileNumberField from "@/components/form/MobileNumberField";
 import ProfileForm from "@/components/profile/ProfileForm";
 import ProfileFormShell from "@/components/profile/ProfileFormShell";
 import BrandLogo from "@/components/ui/BrandLogo";
@@ -51,6 +53,16 @@ export default function ProfilePage() {
     >
       <ProfileForm
         variant="create"
+        leadingSection={
+          <FormSection title="Sign-in details">
+            <MobileNumberField
+              readOnly
+              required
+              value={user.mobileNumber}
+              hint="This is the number you signed in with. It cannot be changed here."
+            />
+          </FormSection>
+        }
         initialValues={profileToForm(user)}
         onSubmit={createProfile}
         onSuccess={() => router.push("/account-settings")}

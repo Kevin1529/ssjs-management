@@ -65,7 +65,7 @@ export default function SiteHeader() {
 
         <nav
           aria-label="Main navigation"
-          className="hidden items-center gap-6 text-sm font-medium text-gray-600 md:flex"
+          className="hidden items-center gap-6 text-sm font-medium text-gray-600 lg:flex"
         >
           {MAIN_NAV.map((item) => (
             <Link key={item.href} href={item.href} className="transition hover:text-brand">
@@ -98,7 +98,7 @@ export default function SiteHeader() {
 
         <button
           type="button"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-brand transition hover:bg-brand-tint md:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-brand transition hover:bg-brand-tint lg:hidden"
           aria-label={isMenuOpen ? "Close mega menu" : "Open mega menu"}
           aria-expanded={isMenuOpen}
           aria-controls="mobile-mega-menu"
