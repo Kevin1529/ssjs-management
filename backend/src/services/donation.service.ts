@@ -3,7 +3,7 @@ import { randomUUID } from "crypto";
 import fs from "fs";
 import path from "path";
 import { env } from "../config/env";
-import { DONATION_GENERATED_RECEIPT_DIR } from "../config/paths";
+import { DONATION_GENERATED_RECEIPT_DIR, ensureDonationStorage } from "../config/paths";
 import {
   AUDIT_ACTIONS,
   DONATION_LIMITS,
@@ -317,6 +317,7 @@ export async function approveDonation(
   // Written under a unique temporary name so two concurrent approvals never clobber each other.
   const tempPath = `${DONATION_GENERATED_RECEIPT_DIR}/${donation.donationNo}.${randomUUID()}.tmp`;
 
+  ensureDonationStorage();
   await generateDonationReceipt(donation, approvedAt, tempPath).catch(async (error) => {
     await removeFileQuietly(tempPath);
     throw new AppError(500, "Failed to generate the donation receipt", undefined, error);
@@ -402,6 +403,7 @@ async function ensureDonationReceiptFile(donation: IDonation): Promise<string> {
   if (!(await fileExists(absolutePath))) {
     const tempPath = `${absolutePath}.${randomUUID()}.tmp`;
     try {
+      ensureDonationStorage();
       await generateDonationReceipt(donation, donation.approvedAt, tempPath);
       await fs.promises.rename(tempPath, absolutePath);
     } catch (error) {
