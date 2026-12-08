@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, Smartphone } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import Alert from "@/components/ui/Alert";
+import { buttonClasses } from "@/components/ui/Button";
 import { buildUpiLink } from "@/lib/donation-form";
 import { formatRupees } from "@/lib/format";
 import type { DonationConfig } from "@/types/donation";
@@ -104,6 +105,16 @@ export default function PaymentDetailsSection({ config, total }: Props) {
               ? `Scan to pay exactly ${formatRupees(total)}`
               : `Scan and pay ${formatRupees(total)}`}
           </p>
+        )}
+        {/* UPI links only open an app on phones and tablets, so hide it on desktop. */}
+        {upiLink && (
+          <a
+            href={upiLink}
+            className={`${buttonClasses({ variant: "primary", fullWidth: true })} mt-4 lg:hidden`}
+          >
+            <Smartphone size={17} aria-hidden="true" />
+            Pay using UPI app
+          </a>
         )}
       </div>
 
