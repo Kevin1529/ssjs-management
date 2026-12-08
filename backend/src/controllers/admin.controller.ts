@@ -6,7 +6,7 @@ import { sessionGrant } from "../services/session.service";
 import Admin from "../models/Admin";
 import User from "../models/User";
 import { generateMembershipId } from "../services/membership.service";
-import { createApprovedMember } from "../services/user.service";
+import { changeMemberMobileNumber, createApprovedMember } from "../services/user.service";
 import { AppError } from "../utils/AppError";
 import { asyncHandler } from "../utils/asyncHandler";
 import { clearAuthCookie, setAuthCookie } from "../utils/authCookie";
@@ -16,6 +16,7 @@ import { escapeRegex } from "../utils/string";
 import { parseAdminLoginBody } from "../validators/auth.validator";
 import {
   parseCreateMemberInput,
+  parseMobileNumberUpdate,
   parseRejectionReason,
   parseSearchTerm,
   parseStatusFilter,
@@ -135,6 +136,18 @@ export const createMember = asyncHandler(async (req: Request, res: Response) => 
     user: member,
   });
 }, "Failed to add member");
+
+export const updateMemberMobileNumber = asyncHandler(async (req: Request, res: Response) => {
+  const id = requireObjectId(req.params.id);
+  const mobileNumber = parseMobileNumberUpdate(req.body);
+  const { user, changed } = await changeMemberMobileNumber(id, mobileNumber);
+
+  res.status(200).json({
+    success: true,
+    message: changed ? "Mobile number updated" : "Mobile number is unchanged",
+    mobileNumber: user.mobileNumber,
+  });
+}, "Failed to update mobile number");
 
 export const getAllUsers = asyncHandler(async (req: Request, res: Response) => {
   const { page, limit, skip } = parsePagination(req.query);

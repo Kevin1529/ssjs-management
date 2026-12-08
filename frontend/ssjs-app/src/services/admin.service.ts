@@ -46,6 +46,14 @@ export const adminService = {
     });
   },
 
+  updateMobileNumber(userId: string, mobileNumber: string) {
+    return apiRequest<ApiMessage & { mobileNumber: string }>(
+      `/admin/users/${userPath(userId)}/update-mobile-number`,
+      { method: "PATCH", body: JSON.stringify({ mobileNumber }) },
+      { silent: true },
+    );
+  },
+
   rejectUser(userId: string, reason: string) {
     return apiRequest<AdminActionResponse>(`/admin/reject/${userPath(userId)}`, {
       method: "PATCH",

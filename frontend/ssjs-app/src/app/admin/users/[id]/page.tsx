@@ -1,8 +1,9 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, RefreshCw, ShieldAlert } from "lucide-react";
+import { ArrowLeft, Phone, RefreshCw, ShieldAlert } from "lucide-react";
+import ChangeMobileDialog from "@/components/admin/ChangeMobileDialog";
 import RejectionNotice from "@/components/admin/RejectionNotice";
 import ReviewPanel from "@/components/admin/ReviewPanel";
 import AddressCard from "@/components/profile/AddressCard";
@@ -14,6 +15,7 @@ import Button from "@/components/ui/Button";
 import ErrorScreen from "@/components/ui/ErrorScreen";
 import LoadingScreen from "@/components/ui/LoadingScreen";
 import { useApplicantDetails } from "@/hooks/useApplicantDetails";
+import { useResetOnLeave } from "@/hooks/useResetOnLeave";
 import { useReviewActions } from "@/hooks/useReviewActions";
 
 export default function AdminUserDetailsPage() {
@@ -29,6 +31,9 @@ function AdminUserDetailsContent() {
   const { id: userId } = useParams<{ id: string }>();
   const { user, loading, error, setError, reload, retry } = useApplicantDetails(userId);
   const review = useReviewActions({ onChanged: reload, onError: setError });
+  const [changingMobile, setChangingMobile] = useState(false);
+
+  useResetOnLeave(() => setChangingMobile(false));
 
   if (loading) return <LoadingScreen />;
 
@@ -65,6 +70,15 @@ function AdminUserDetailsContent() {
 
         <ProfileSummaryCard user={user} fallbackName="Applicant">
           <p className="mt-2 text-sm text-gray-500">Applicant ID: {user._id}</p>
+          <Button
+            variant="secondary"
+            size="sm"
+            className="mt-3"
+            onClick={() => setChangingMobile(true)}
+            icon={<Phone size={14} />}
+          >
+            Change mobile number
+          </Button>
         </ProfileSummaryCard>
 
         <div className="grid gap-6 lg:grid-cols-2">
@@ -90,6 +104,14 @@ function AdminUserDetailsContent() {
         </div>
       </div>
       {review.dialog}
+      {changingMobile && (
+        <ChangeMobileDialog
+          userId={user._id}
+          currentNumber={user.mobileNumber}
+          onClose={() => setChangingMobile(false)}
+          onChanged={reload}
+        />
+      )}
     </main>
   );
 }

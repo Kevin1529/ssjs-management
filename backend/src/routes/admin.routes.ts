@@ -9,6 +9,7 @@ import {
   getDashboardStats,
   getPendingUsers,
   getUserDetails,
+  updateMemberMobileNumber,
   rejectUser,
 } from "../controllers/admin.controller";
 import {
@@ -47,6 +48,7 @@ router.post("/session/refresh", sessionRefreshRateLimit, refreshAdminSession);
 
 router.get("/pending-users", getPendingUsers);
 router.get("/users/:id", getUserDetails);
+router.patch("/users/:id/update-mobile-number", updateMemberMobileNumber);
 router.patch("/approve/:id", approveUser);
 router.patch("/reject/:id", rejectUser);
 router.get("/all-users", getAllUsers);
