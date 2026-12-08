@@ -15,15 +15,22 @@ export interface CreateMemberInput extends ProfileInput {
 export function parseCreateMemberInput(body: unknown): CreateMemberInput {
   const data = isRecord(body) ? body : {};
 
+  return { ...parseProfileInput(data, "create"), mobileNumber: parseMobileNumber(data.mobileNumber) };
+}
+
+/** Validates the new sign-in number an admin submits for an existing member. */
+export function parseMobileNumberUpdate(body: unknown): string {
+  return parseMobileNumber(isRecord(body) ? body.mobileNumber : undefined);
+}
+
+function parseMobileNumber(value: unknown): string {
   // Tolerate "+91 98765-43210"; the stored format has no spaces or dashes.
-  const mobileNumber =
-    typeof data.mobileNumber === "string" ? data.mobileNumber.replace(/[\s-]/g, "") : "";
+  const mobileNumber = typeof value === "string" ? value.replace(/[\s-]/g, "") : "";
 
   if (!isValidMobileNumber(mobileNumber)) {
     throw AppError.badRequest("Enter a valid mobile number with country code");
   }
-
-  return { ...parseProfileInput(data, "create"), mobileNumber };
+  return mobileNumber;
 }
 
 export function parseRejectionReason(value: unknown): string {

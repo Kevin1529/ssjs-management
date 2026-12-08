@@ -41,6 +41,31 @@ export async function createApprovedMember(input: CreateMemberInput) {
   }
 }
 
+/**
+ * Changes the number a member signs in with. Login looks users up by mobile
+ * number, so the member can use the new number straight away and the old one
+ * stops matching them.
+ */
+export async function changeMemberMobileNumber(userId: string, mobileNumber: string) {
+  const user = await User.findById(userId);
+  if (!user) throw AppError.notFound("User not found");
+
+  if (user.mobileNumber === mobileNumber) return { user, changed: false };
+
+  const taken = await User.exists({ mobileNumber, _id: { $ne: userId } });
+  if (taken) throw AppError.conflict(MOBILE_TAKEN_MESSAGE);
+
+  user.mobileNumber = mobileNumber;
+  try {
+    await user.save();
+  } catch (error) {
+    // Another request claimed the number between the check and the save.
+    if (isDuplicateKeyError(error)) throw AppError.conflict(MOBILE_TAKEN_MESSAGE);
+    throw error;
+  }
+  return { user, changed: true };
+}
+
 /** Finds the user for a mobile number, creating a blank profile on first login. */
 export function findOrCreateUserByMobile(mobileNumber: string) {
   // A single atomic upsert: two simultaneous first logins cannot create duplicates.
